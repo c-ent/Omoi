@@ -161,7 +161,14 @@ function ColorFilters({ onNavigate }) {
           >
             <Link
               href={key ? `/notes?color=${key}` : "/notes"}
-              onClick={onNavigate}
+              onClick={(e) => {
+                onNavigate?.();
+                // Already on /notes: filtering is client-side, so change the URL without refetching the page.
+                if (onNotes && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  e.preventDefault();
+                  window.history.pushState(null, "", key ? `/notes?color=${key}` : "/notes");
+                }
+              }}
               aria-current={active ? "page" : undefined}
               className={`sidebar_link sidebar_link_small ${active ? "sidebar_link_active" : ""}`}
             >
@@ -224,15 +231,17 @@ export default function Sidebar() {
 
   return (
     <>
-      <button
-        type="button"
-        className="sidebar_mobile_toggle md:hidden"
-        onClick={toggleSidebar}
-        aria-label="Toggle sidebar"
-        aria-expanded={expanded}
-      >
-        <Icon name="menu" size={20} />
-      </button>
+      {!expanded && (
+        <button
+          type="button"
+          className="sidebar_mobile_toggle md:hidden"
+          onClick={toggleSidebar}
+          aria-label="Open sidebar"
+          aria-expanded={false}
+        >
+          <Icon name="menu" size={20} />
+        </button>
+      )}
 
       {expanded && (
         <button
@@ -245,7 +254,17 @@ export default function Sidebar() {
 
       <aside className={`sidebar ${expanded ? "sidebar_expanded" : ""}`} aria-label="Main navigation">
         <div className="sidebar_inner">
-          <Logo href="/notes" className="sidebar_brand" onClick={closeSidebar} />
+          <div className="sidebar_header">
+            <Logo href="/notes" className="sidebar_brand" onClick={closeSidebar} />
+            <button
+              type="button"
+              className="icon_btn md:hidden"
+              onClick={closeSidebar}
+              aria-label="Close sidebar"
+            >
+              <Icon name="close" size={20} />
+            </button>
+          </div>
 
           <button
             type="button"

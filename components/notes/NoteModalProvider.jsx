@@ -69,9 +69,10 @@ export function NoteModalProvider({ children, initialColorPrefs }) {
     setModal({ mode: "create" });
   }, []);
 
-  const openEditNote = useCallback((noteId) => {
+  // note is optional: when the caller already has it, the form skips refetching.
+  const openEditNote = useCallback((noteId, note) => {
     setFormKey((key) => key + 1);
-    setModal({ mode: "edit", noteId });
+    setModal({ mode: "edit", noteId, note });
   }, []);
 
   const closeModal = useCallback(() => setModal(null), []);
@@ -131,6 +132,7 @@ export function NoteModalProvider({ children, initialColorPrefs }) {
           <EditNoteForm
             key={`edit-${formKey}-${modal.noteId}`}
             noteId={modal.noteId}
+            initialNote={modal.note}
             onSuccess={handleUpdated}
             onCancel={closeModal}
           />

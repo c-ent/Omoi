@@ -8,15 +8,20 @@ import SignInPrompt from "@components/auth/SignInPrompt";
 import ErrorBanner from "@components/ui/ErrorBanner";
 import { DEFAULT_NOTE_COLOR } from "@lib/note-validation";
 
-export default function EditNoteForm({ noteId, onSuccess, onCancel }) {
+export default function EditNoteForm({ noteId, initialNote, onSuccess, onCancel }) {
   const { status } = useSession();
   const [submitting, setSubmitting] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialNote);
   const [error, setError] = useState("");
-  const [note, setNote] = useState({ noteTitle: "", noteBody: "", bgColor: DEFAULT_NOTE_COLOR });
+  const [note, setNote] = useState({
+    noteTitle: initialNote?.noteTitle ?? "",
+    noteBody: initialNote?.noteBody ?? "",
+    bgColor: initialNote?.bgColor || DEFAULT_NOTE_COLOR,
+  });
 
   useEffect(() => {
-    if (!noteId) return;
+    // Opened from a card: the note is already in memory. Fetch only for ?edit=<id> links.
+    if (!noteId || initialNote) return;
 
     setLoading(true);
     setError("");
@@ -40,7 +45,7 @@ export default function EditNoteForm({ noteId, onSuccess, onCancel }) {
         setError(loadError.message ?? "Failed to load note.");
       })
       .finally(() => setLoading(false));
-  }, [noteId]);
+  }, [noteId, initialNote]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
