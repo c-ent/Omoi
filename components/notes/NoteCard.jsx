@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Icon from "@components/ui/Icon";
 import { getColorClass } from "@lib/note-validation";
 import { formatRelativeDay } from "@lib/format-date";
@@ -13,7 +14,20 @@ export default function NoteCard({
   handleTrash,
   handleDelete,
   handleRestore,
+  pending = false,
 }) {
+  const [busy, setBusy] = useState(false);
+  const isBusy = busy || pending;
+  // Keeps the card dimmed until the request settles; on success the parent removes it.
+  const run = (fn) => async () => {
+    setBusy(true);
+    try {
+      await fn();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const isTrash = Boolean(handleRestore);
   const onCardClick = selecting ? onToggleSelect : handleEdit;
   const day = formatRelativeDay(note.updatedAt);
@@ -22,7 +36,8 @@ export default function NoteCard({
     <article
       className={`note_card ${getColorClass(note.bgColor)} ${onCardClick ? "note_card_clickable" : ""} ${
         isSelected ? "note_card_selected" : ""
-      }`}
+      } ${isBusy ? "note_card_busy" : ""}`}
+      aria-busy={isBusy || undefined}
     >
       <div className="note_card_top">
         <h2 className="note_heading">{note.noteTitle}</h2>
@@ -54,7 +69,8 @@ export default function NoteCard({
       {!selecting && handleTrash && (
         <button
           type="button"
-          onClick={handleTrash}
+          onClick={run(handleTrash)}
+          disabled={isBusy}
           className="note_card_trash z-[2]"
           aria-label={`Move "${note.noteTitle}" to trash`}
           title="Move to trash"
@@ -65,13 +81,14 @@ export default function NoteCard({
 
       {!selecting && isTrash && (
         <div className="note_card_actions">
-          <button type="button" onClick={handleRestore} className="note_card_restore">
+          <button type="button" onClick={run(handleRestore)} disabled={isBusy} className="note_card_restore">
             <Icon name="restore" size={16} />
             Restore
           </button>
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={run(handleDelete)}
+            disabled={isBusy}
             className="note_card_delete"
             aria-label={`Delete "${note.noteTitle}" forever`}
             title="Delete forever"
