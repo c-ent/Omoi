@@ -44,9 +44,10 @@ a {
   text-decoration: none;
 }
 
+/* Ink, not a note color, so selection shows on every card color */
 ::selection {
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 :focus-visible {
@@ -320,6 +321,105 @@ textarea {
 .sidebar_color_input:focus {
   outline: none;
   border-color: var(--ink);
+}
+
+/* Tablet (md to lg): icon rail that expands over the page */
+.sidebar_rail_toggle {
+  display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .notes_main {
+    padding-left: 76px;
+  }
+
+  .sidebar {
+    position: fixed;
+    transition-property: transform, width;
+  }
+
+  .sidebar:not(.sidebar_expanded) {
+    width: 76px;
+  }
+
+  /* Same padding in both states so icons never move; the width change just reveals the labels. */
+  .sidebar_inner {
+    padding-inline: 16px;
+    overflow-x: hidden;
+  }
+
+  /* Icons keep their size; the label takes what's left (zero in the rail) and grows as the panel opens. */
+  .sidebar_label {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+    text-align: left;
+  }
+
+  :is(.sidebar_link, .sidebar_create_btn, .sidebar_signin) > svg {
+    flex-shrink: 0;
+  }
+
+  /* Each row clips its own label, so widening the panel uncovers text that's already in place. */
+  .sidebar_link,
+  .sidebar_create_btn,
+  .sidebar_signin {
+    overflow: hidden;
+  }
+
+  .sidebar_create_btn,
+  .sidebar_signin {
+    justify-content: flex-start;
+    padding-left: 11px;
+  }
+
+  /* Right-side controls sit at their open-state x (228px content width) so they don't ride the edge. */
+  .sidebar_header {
+    position: relative;
+  }
+
+  .sidebar_rail_toggle {
+    display: flex;
+    position: absolute;
+    left: 0;
+  }
+
+  .sidebar_close_btn {
+    position: absolute;
+    left: 184px;
+  }
+
+  .sidebar_row_actions {
+    left: 152px;
+    right: auto;
+  }
+
+  .sidebar_footer .sidebar_user_info {
+    flex: 0 0 120px;
+  }
+
+  /* Hidden in the rail; shown at once on open, hidden only after the close finishes. */
+  .sidebar :is(.sidebar_section_label, .sidebar_user_info, .sidebar_brand, .sidebar_close_btn, .sidebar_row_actions, .sidebar_signout) {
+    transition: visibility 0s;
+  }
+
+  .sidebar:not(.sidebar_expanded) :is(.sidebar_section_label, .sidebar_user_info, .sidebar_brand, .sidebar_close_btn, .sidebar_row_actions, .sidebar_signout) {
+    visibility: hidden;
+    transition: visibility 0s 300ms;
+  }
+
+  .sidebar_expanded .sidebar_rail_toggle {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar * {
+    transition: none !important;
+  }
 }
 
 .sidebar_footer {
@@ -603,6 +703,24 @@ textarea {
   box-shadow: 3px 3px 0 rgb(22 21 15 / 0.25);
 }
 
+/* In-flight trash/delete/restore: dim, pulse and lock the card */
+.note_card_busy {
+  pointer-events: none;
+  animation: note-card-busy 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes note-card-busy {
+  from { opacity: 0.7; }
+  to { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note_card_busy {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
 /* Modal */
 .modal_overlay {
   @apply fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6;
@@ -683,7 +801,7 @@ textarea {
 }
 
 .note_form_title {
-  @apply w-full py-2 text-[32px] leading-tight;
+  @apply w-full resize-none overflow-hidden py-2 text-[32px] leading-tight;
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -693,6 +811,13 @@ textarea {
 .note_form_body {
   @apply min-h-[240px] w-full text-[17px] leading-[1.65];
   color: var(--ink);
+}
+
+/* Doubled class so it beats .note_form_words, which is declared later */
+.note_form_limit.note_form_limit {
+  @apply m-0 inline-flex w-fit items-center rounded-full px-3 py-1 text-[13px] font-bold;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .note_form_title::placeholder,
