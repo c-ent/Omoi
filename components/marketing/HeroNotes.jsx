@@ -20,7 +20,7 @@ const CHIPS = [
 
 export default function HeroNotes() {
   const [filter, setFilter] = useState("all");
-  const notes = NOTES.filter((n) => filter === "all" || n.color === filter).slice(0, 4); // 2x2 max
+  const notes = NOTES.filter((n) => filter === "all" || n.color === filter).slice(0, filter === "all" ? 3 : 1);
 
   return (
     <div className="home_mock" data-ui>
@@ -40,11 +40,11 @@ export default function HeroNotes() {
           ))}
         </div>
       </div>
-      <div className="home_mock_grid">
-        {notes.map((note) => (
+      <div className={`home_mock_grid ${filter === "all" ? "home_mock_grid_all" : "home_mock_grid_one"}`}>
+        {notes.map((note, i) => (
           <div
             key={note.title}
-            className={`home_mock_note note_${note.color}`}
+            className={`home_mock_note note_${note.color}${i > 0 ? " hidden sm:flex" : ""}`}
           >
             <span className="home_mock_note_title">{note.title}</span>
             <span className="home_mock_note_body">{note.body}</span>
