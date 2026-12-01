@@ -1,30 +1,26 @@
 "use client";
 
-export default function NotesToolbar({
-  selectedCount,
-  selectAll,
-  onSelectAll,
-  actions = [],
-}) {
+export default function NotesToolbar({ selectedCount, selectAll, onSelectAll, actions = [] }) {
   return (
-    <div className="notes_toolbar">
-      <span className="notes_toolbar_count">
-        {selectedCount} selected
+    <div className="notes_toolbar" role="toolbar" aria-label="Selected notes">
+      <span className="notes_toolbar_count" aria-live="polite">
+        {selectedCount === 1 ? "1 note selected" : `${selectedCount} notes selected`}
       </span>
-      <button type="button" onClick={onSelectAll} className="black_btn">
+      <button type="button" onClick={onSelectAll} className="notes_toolbar_btn">
         {selectAll ? "Deselect all" : "Select all"}
       </button>
-      {selectedCount > 0 &&
-        actions.map(({ label, onClick, variant = "black" }) => (
-          <button
-            key={label}
-            type="button"
-            onClick={onClick}
-            className={variant === "danger" ? "danger_btn" : "black_btn"}
-          >
-            {label}
-          </button>
-        ))}
+      <span className="flex-1" />
+      {actions.map(({ label, onClick, variant }) => (
+        <button
+          key={label}
+          type="button"
+          onClick={onClick}
+          disabled={selectedCount === 0}
+          className={`notes_toolbar_action ${variant === "danger" ? "notes_toolbar_action_danger" : ""}`}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

@@ -1,39 +1,168 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Familjen+Grotesk:wght@400;500;600&display=swap");
+/* Subset to the four glyphs used on the landing page so the CJK font stays tiny */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&text=%E6%80%9D%E3%81%84%E5%87%BA%E3%81%99&display=swap");
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
-h1,
-p,
-h2,
-a,
-button,
-span,
-div,
-textarea {
-  font-family: "Inter", sans-serif;
+:root {
+  --ink: #16150f;
+  --paper: #fbfaf5;
+  --muted: #5a5545;
+  --body: #4a463a;
+  --soft: #3a372d;
+  --line: #e4e0d3;
+  --line-soft: #eeebe1;
+  --dash: #cfc9b8;
+  --wash: #f3f0e6;
+  --yellow: #ffe14d;
+  --coral: #ffa899;
+  --green: #b9f0b0;
+  --blue: #b8d8ff;
+  --purple: #d9c8ff;
+  --pink: #ffc4e1;
+  --orange: #ffc98a;
+  --gray: #e0dccf;
+  --danger: #b42318;
+  --font-display: "Bricolage Grotesque", sans-serif;
 }
 
-html {
+/* Smooth for anchor clicks; instant while tabbing so focus never lands off-screen mid-scroll */
+html:not(:has(:focus-visible)) {
   scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-white text-black antialiased;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Familjen Grotesk", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
-/* Tailwind Styles */
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
 
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+input,
+textarea {
+  caret-color: var(--ink);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+textarea {
+  border: none;
+  outline: none;
+  resize: none;
+  width: 100%;
+  background-color: transparent;
+}
+
+/* Note colors (keys stored in the DB: see NOTE_COLOR_KEYS in lib/note-validation.js) */
+.note_yellow { background: var(--yellow); }
+.note_red { background: var(--coral); }
+.note_blue { background: var(--blue); }
+.note_green { background: var(--green); }
+.note_purple { background: var(--purple); }
+.note_pink { background: var(--pink); }
+.note_orange { background: var(--orange); }
+.note_gray { background: var(--gray); }
+
+/* Brand */
+.brand {
+  @apply flex min-h-11 items-center gap-2.5;
+}
+
+/* Hidden above the bar until a keyboard user tabs to it */
+.skip-link {
+  @apply absolute left-0 top-2 z-20 rounded-lg px-4 py-2 text-[15px] font-semibold;
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.brand_mark {
+  @apply flex h-[34px] w-[34px] items-center justify-center;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 6px 6px 14px 6px;
+}
+
+.brand_text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+/* Buttons */
 .black_btn {
-  @apply rounded-full border border-black bg-black py-1.5 px-4 text-white transition-all hover:bg-white hover:text-black text-center text-sm font-inter flex items-center justify-center gap-2;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-transform active:translate-x-px active:translate-y-px disabled:cursor-wait disabled:opacity-70;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--yellow);
+}
+
+.outline_btn {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-colors;
+  background: #fff;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+.outline_btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ghost_btn {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent px-4 text-[15px] font-semibold;
+  color: var(--ink);
 }
 
 .danger_btn {
-  @apply rounded-full border border-red-600 bg-red-600 py-1.5 px-4 text-white transition-all hover:bg-white hover:text-red-600 text-center text-sm font-inter flex items-center justify-center gap-2;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 px-5 text-[15px] font-semibold text-white;
+  background: var(--danger);
 }
 
+.danger_outline_btn {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold;
+  border: 2px solid var(--danger);
+  color: var(--danger);
+  background: #fff1ee;
+  box-shadow: 3px 3px 0 var(--danger);
+}
+
+.icon_btn {
+  @apply flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white;
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+
+/* Error banner */
 .error_banner {
-  @apply mb-4 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800;
+  @apply mb-4 flex items-start justify-between gap-3 rounded-2xl px-4 py-3 text-sm;
+  background: #fff1ee;
+  border: 2px solid var(--danger);
+  color: var(--danger);
 }
 
 .error_banner_text {
@@ -41,45 +170,44 @@ body {
 }
 
 .error_banner_dismiss {
-  @apply shrink-0 text-lg leading-none text-red-600 hover:text-red-800;
-}
-
-.outline_btn {
-  @apply rounded-full border text-sm border-black bg-transparent px-3 py-1.5 text-black transition-all hover:bg-black hover:text-white text-center font-inter flex items-center justify-center;
-}
-
-.notes_layout {
-  @apply grid gap-4 py-2 sm:grid-cols-2 xl:grid-cols-3;
+  @apply shrink-0 cursor-pointer border-0 bg-transparent text-lg leading-none;
+  color: var(--danger);
 }
 
 /* Notes app shell */
 .notes_shell {
-  @apply flex min-h-screen bg-neutral-50;
+  @apply flex min-h-screen;
+  background: var(--paper);
 }
 
 .notes_main {
-  @apply flex-1 min-w-0 md:pl-0;
+  @apply min-w-0 flex-1;
 }
 
 .notes_main_inner {
-  @apply mx-auto max-w-6xl px-4 pb-8 pt-16 sm:px-6 sm:py-8 sm:pt-8 lg:px-8;
+  @apply mx-auto flex max-w-[1180px] flex-col gap-7 px-4 pb-12 pt-20 sm:px-8 md:pt-12 lg:px-12;
 }
 
 .notes_mobile_topbar {
-  @apply pointer-events-none fixed inset-x-0 top-0 z-20 h-16 border-b border-neutral-200/80 bg-white/95 shadow-sm backdrop-blur-md md:hidden;
+  @apply pointer-events-none fixed inset-x-0 top-0 z-20 h-16 backdrop-blur-md md:hidden;
+  background: rgb(251 250 245 / 0.95);
+  border-bottom: 1.5px solid var(--line);
 }
 
 /* Sidebar */
 .sidebar_mobile_toggle {
-  @apply fixed top-4 left-4 z-[60] flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-sm;
+  @apply fixed left-4 top-3 z-[60] flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-white md:hidden;
+  border: 1.5px solid var(--ink);
 }
 
 .sidebar_overlay {
-  @apply fixed inset-0 z-40 bg-black/20 backdrop-blur-sm;
+  @apply fixed inset-0 z-40 border-0 backdrop-blur-sm;
+  background: rgb(22 21 15 / 0.45);
 }
 
 .sidebar {
-  @apply fixed top-0 left-0 z-50 flex h-screen w-64 -translate-x-full flex-col border-r border-neutral-200 bg-white transition-transform duration-300 md:sticky md:translate-x-0;
+  @apply fixed left-0 top-0 z-50 flex h-dvh w-[260px] -translate-x-full flex-col bg-white transition-transform duration-300 md:sticky md:translate-x-0;
+  border-right: 1.5px solid var(--line);
 }
 
 .sidebar_expanded {
@@ -87,245 +215,388 @@ body {
 }
 
 .sidebar_inner {
-  @apply flex h-full flex-col px-4 py-6;
+  /* Mobile: start below the fixed ☰ toggle (top-3 + 40px) so it doesn't cover the logo. */
+  @apply flex h-full flex-col gap-5 overflow-y-auto px-[18px] pb-4 pt-16 md:gap-7 md:pb-6 md:pt-6;
 }
 
 .sidebar_brand {
-  @apply mb-8 flex items-center gap-3 px-2;
-}
-
-.sidebar_brand_text {
-  @apply font-inter text-xl font-bold tracking-tight text-black;
-}
-
-.sidebar_nav {
-  @apply flex flex-col gap-1;
-}
-
-.sidebar_link {
-  @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-black;
-}
-
-.sidebar_link_active {
-  @apply bg-neutral-100 font-medium text-black;
-}
-
-.sidebar_link_label {
-  @apply text-sm font-medium;
+  @apply px-1.5;
 }
 
 .sidebar_create_btn {
-  @apply mt-6 flex items-center justify-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800;
+  @apply w-full rounded-[14px] min-h-12;
 }
 
-.sidebar_create_icon {
-  @apply flex h-5 w-5 items-center justify-center text-lg font-light leading-none;
+.sidebar_nav,
+.sidebar_colors {
+  @apply flex flex-col gap-1;
 }
 
-.sidebar_create_label {
-  @apply font-inter;
+.sidebar_section_label {
+  @apply px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.12em];
+  color: var(--muted);
+}
+
+.sidebar_link {
+  @apply flex min-h-10 md:min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors hover:bg-[#f3f0e6];
+}
+
+.sidebar_link_small {
+  @apply min-h-9 md:min-h-10 text-[14.5px];
+}
+
+.sidebar_link_active {
+  @apply font-semibold;
+  background: var(--wash);
+}
+
+.sidebar_swatch {
+  @apply h-3.5 w-3.5 shrink-0 rounded;
+  border: 1.5px solid var(--ink);
+}
+
+.sidebar_swatch_all {
+  background: conic-gradient(var(--green) 0 25%, var(--coral) 0 50%, var(--yellow) 0 75%, var(--blue) 0);
+}
+
+.sidebar_color_item {
+  @apply relative;
+}
+
+.sidebar_color_item .sidebar_link {
+  @apply pr-[76px];
+}
+
+.sidebar_row_actions {
+  @apply absolute right-1 top-1/2 flex -translate-y-1/2 gap-0.5;
+}
+
+/* Row actions show on hover/focus; always visible on touch screens where hover doesn't exist */
+.sidebar_row_btn {
+  @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg opacity-0 transition-opacity hover:bg-[#e9e5d8] focus-visible:opacity-100;
+  color: var(--muted);
+}
+
+.sidebar_color_item:hover .sidebar_row_btn,
+.sidebar_color_item_dragging .sidebar_row_btn {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .sidebar_row_btn {
+    opacity: 1;
+  }
+}
+
+.sidebar_grip_btn {
+  cursor: grab;
+  touch-action: none; /* lets a finger drag the row instead of scrolling the drawer */
+}
+
+.sidebar_color_item_dragging {
+  @apply z-10 rounded-xl;
+  background: #fff;
+  box-shadow: 0 8px 20px rgb(22 21 15 / 0.14), 0 1px 3px rgb(22 21 15 / 0.08);
+}
+
+.sidebar_color_item_dragging .sidebar_grip_btn {
+  cursor: grabbing;
+  color: var(--ink);
+}
+
+.sidebar_color_row {
+  @apply flex min-h-9 md:min-h-10 items-center gap-3 px-3;
+}
+
+.sidebar_color_input {
+  @apply min-w-0 flex-1 rounded-lg bg-white px-2.5 py-1.5 text-[14.5px] font-medium;
+  border: 1.5px solid var(--line);
+}
+
+.sidebar_color_input:focus {
+  outline: none;
+  border-color: var(--ink);
 }
 
 .sidebar_footer {
-  @apply mt-auto border-t border-neutral-100 pt-4;
+  @apply mt-auto flex items-center gap-3 pt-3 md:pt-[18px];
+  border-top: 1.5px solid var(--line-soft);
 }
 
-.sidebar_user {
-  @apply mb-3 flex items-center gap-3 px-1;
+.sidebar_avatar {
+  @apply flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-[15px] font-bold;
+  font-family: var(--font-display);
+  background: var(--green);
+  border: 2px solid var(--ink);
 }
 
 .sidebar_user_info {
-  @apply min-w-0 flex-1;
+  @apply flex min-w-0 flex-1 flex-col;
 }
 
 .sidebar_user_name {
-  @apply truncate text-sm font-medium text-black;
+  @apply truncate text-sm font-semibold;
 }
 
 .sidebar_user_email {
-  @apply truncate text-xs text-neutral-500;
-}
-
-.sidebar_signout {
-  @apply w-full rounded-lg px-2 py-2 text-left text-sm text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-black;
+  @apply truncate text-[12.5px];
+  color: var(--muted);
 }
 
 /* Notes page */
 .notes_page_header {
-  @apply my-6 flex flex-wrap items-start justify-between gap-4;
+  @apply flex flex-wrap items-end justify-between gap-5;
 }
 
 .notes_page_heading {
-  @apply min-w-0 flex-1;
+  @apply flex min-w-0 flex-col gap-1.5;
 }
 
 .notes_page_title {
-  @apply text-3xl font-bold tracking-tight text-black sm:text-4xl;
+  @apply m-0 text-4xl leading-none sm:text-[52px];
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .notes_page_subtitle {
-  @apply mt-1 text-sm text-neutral-500;
+  @apply m-0 text-[15px];
+  color: var(--muted);
 }
 
-.notes_create_btn {
-  @apply inline-flex items-center gap-2 rounded-full border border-black bg-black px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white hover:text-black;
+.notes_page_actions {
+  @apply flex flex-wrap items-center gap-2.5;
 }
 
-.notes_create_btn_mobile {
-  @apply max-md:fixed max-md:right-4 max-md:top-4 max-md:z-20 max-md:h-10 max-md:px-3 max-md:py-0 max-md:shadow-sm;
+.notes_search {
+  @apply flex min-h-[46px] w-full items-center gap-2.5 rounded-[14px] bg-white px-4 sm:w-auto sm:min-w-[260px];
+  border: 1.5px solid var(--line);
 }
 
-.notes_create_label {
-  @apply max-md:text-xs;
+.notes_search:focus-within {
+  border-color: var(--ink);
 }
 
-.notes_create_icon {
-  @apply flex h-5 w-5 items-center justify-center text-lg font-light leading-none max-md:h-4 max-md:w-4 max-md:text-base;
+.notes_search input {
+  @apply min-w-0 flex-1 border-0 bg-transparent text-[15px] outline-none;
+  color: var(--ink);
+}
+
+.notes_info {
+  @apply rounded-[14px] px-[18px] py-3.5 text-[14.5px];
+  background: var(--wash);
+  color: var(--soft);
 }
 
 .notes_toolbar {
-  @apply mb-6 flex flex-wrap items-center gap-2 rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm;
+  @apply flex flex-wrap items-center gap-3 rounded-2xl py-3 pl-5 pr-3.5;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .notes_toolbar_count {
-  @apply rounded-full border border-neutral-200 px-3 py-1.5 text-sm text-neutral-600;
+  @apply text-[15px] font-semibold;
+}
+
+.notes_toolbar_btn {
+  @apply min-h-10 cursor-pointer rounded-[10px] bg-transparent px-3.5 text-sm font-medium;
+  border: 1.5px solid var(--body);
+  color: var(--paper);
+}
+
+.notes_toolbar_action {
+  @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50;
+  border: 2px solid var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.notes_toolbar_action_danger {
+  border-color: var(--coral);
+  background: var(--coral);
+}
+
+.notes_layout {
+  @apply grid gap-[22px];
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.notes_new_tile {
+  @apply flex min-h-[250px] cursor-pointer flex-col items-center justify-center gap-3 bg-transparent text-[15px] font-semibold;
+  border: 2px dashed var(--dash);
+  border-radius: 6px 6px 26px 6px;
+  color: var(--muted);
+}
+
+.notes_new_tile_icon {
+  @apply flex h-12 w-12 items-center justify-center rounded-full bg-white;
+  border: 1.5px solid var(--dash);
+  color: var(--ink);
 }
 
 .notes_empty {
-  @apply flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-20 text-center;
+  @apply flex flex-col items-center gap-3.5 rounded-3xl px-6 py-20 text-center;
+  border: 2px dashed var(--dash);
 }
 
 .notes_empty_title {
-  @apply mt-4 text-lg font-semibold text-black;
+  @apply m-0 text-[26px] font-bold;
+  font-family: var(--font-display);
 }
 
 .notes_empty_text {
-  @apply mt-1 text-sm text-neutral-500;
-}
-
-/* Nav */
-.nav_bar {
-  @apply sticky top-0 z-30  bg-white/90 backdrop-blur-md;
-}
-
-.nav_inner {
-  @apply mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8;
-}
-
-.nav_brand {
-  @apply flex min-w-0 items-center gap-2 transition-opacity hover:opacity-80;
-}
-
-.logo_text {
-  @apply font-inter text-xl font-bold tracking-tight text-black sm:text-2xl md:text-3xl;
-}
-
-.nav_actions {
-  @apply flex shrink-0 items-center gap-2 sm:gap-3;
-}
-
-.nav_profile {
-  @apply hidden rounded-full sm:block;
+  @apply m-0 text-[15px];
+  color: var(--muted);
 }
 
 /* NoteCard */
 .note_card {
-  @apply relative flex min-h-[160px] flex-col rounded-2xl border border-black/5 p-5 pb-12 shadow-sm transition-shadow duration-200 hover:shadow-md;
+  @apply relative flex min-h-[250px] flex-col gap-3 p-6 text-left transition-transform duration-200;
+  border: 2px solid transparent;
+  border-radius: 6px 6px 26px 6px;
+  box-shadow: 0 2px 0 rgb(22 21 15 / 0.08);
 }
+
+.note_card_clickable {
+  @apply cursor-pointer hover:-translate-y-0.5;
+}
+
+.note_card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Hand-placed sticky-note tilt; flattened while selecting */
 
 .note_card_selected {
-  @apply ring-2 ring-black ring-offset-2;
+  border-color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
 }
 
-.note_card_checkbox {
-  @apply absolute -right-2 -top-2 z-10 cursor-pointer rounded-full bg-white p-0.5 shadow-sm transition-opacity duration-200;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .note_card_checkbox {
-    @apply opacity-0 pointer-events-none;
-  }
-
-  .note_card:hover .note_card_checkbox,
-  .note_card_checkbox_visible {
-    @apply opacity-100 pointer-events-auto;
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  .note_card_checkbox {
-    @apply opacity-100 pointer-events-auto;
-  }
-}
-
-.note_body {
-  @apply mt-2 flex-1 text-sm leading-relaxed text-neutral-700 line-clamp-6;
-}
-
-.note_card_actions {
-  @apply absolute bottom-4 right-4 flex items-center gap-1 transition-opacity duration-200;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .note_card_actions {
-    @apply opacity-0 pointer-events-none;
-  }
-
-  .note_card:hover .note_card_actions,
-  .note_card_actions_visible {
-    @apply opacity-100 pointer-events-auto;
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  .note_card_actions {
-    @apply opacity-100 pointer-events-auto;
-  }
-}
-
-.note_card_action {
-  @apply flex h-8 w-8 items-center justify-center rounded-lg bg-white/80 shadow-sm transition-colors hover:bg-white;
-}
-
-.note_card_action_danger {
-  @apply hover:bg-red-50;
+.note_card_top {
+  @apply flex w-full items-start justify-between gap-3;
 }
 
 .note_heading {
-  @apply font-inter text-lg font-semibold leading-snug text-black;
+  @apply m-0 text-xl leading-tight line-clamp-2;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-textarea {
-  border: none;
-  outline: none;
-  resize: none; /*remove the resize handle on the bottom right*/
-  width: 100%;
-  background-color: transparent;
+.note_body {
+  @apply m-0 whitespace-pre-line text-[14.5px] leading-[1.55] line-clamp-5;
+  color: var(--soft);
+}
+
+.note_when {
+  @apply mt-auto flex items-center gap-2 text-[12.5px] font-medium;
+  color: var(--body);
+}
+
+.note_card_check {
+  @apply flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-white;
+  border: 2px solid var(--ink);
+  background: rgb(255 255 255 / 0.7);
+}
+
+.note_card_check_on {
+  background: var(--ink);
+}
+
+.note_card_trash {
+  @apply absolute bottom-4 right-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] transition-opacity;
+  border: 1.5px solid rgb(22 21 15 / 0.25);
+  background: rgb(255 255 255 / 0.55);
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .note_card_trash {
+    @apply pointer-events-none opacity-0;
+  }
+
+  .note_card:hover .note_card_trash,
+  .note_card_trash:focus-visible {
+    @apply pointer-events-auto opacity-100;
+  }
+}
+
+.note_card_actions {
+  @apply mt-auto flex gap-2;
+}
+
+.note_card_restore {
+  @apply inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 rgb(22 21 15 / 0.25);
+}
+
+.note_card_delete {
+  @apply flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 rgb(22 21 15 / 0.25);
 }
 
 /* Modal */
 .modal_overlay {
-  @apply fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm;
+  @apply fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6;
+  background: rgb(22 21 15 / 0.45);
 }
 
 .modal_panel {
-  @apply max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl;
+  @apply max-h-[calc(100dvh-2rem)] w-full max-w-[640px] overflow-y-auto bg-white;
+  border: 2px solid var(--ink);
+  border-radius: 8px 8px 28px 8px;
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+/* The editor dialog takes on the note's color */
+.modal_panel:has(.note_form.note_yellow) { background: var(--yellow); }
+.modal_panel:has(.note_form.note_red) { background: var(--coral); }
+.modal_panel:has(.note_form.note_blue) { background: var(--blue); }
+.modal_panel:has(.note_form.note_green) { background: var(--green); }
+.modal_panel:has(.note_form.note_purple) { background: var(--purple); }
+.modal_panel:has(.note_form.note_pink) { background: var(--pink); }
+.modal_panel:has(.note_form.note_orange) { background: var(--orange); }
+.modal_panel:has(.note_form.note_gray) { background: var(--gray); }
+
+.modal_panel_small {
+  @apply max-w-[440px];
 }
 
 .modal_header {
-  @apply flex items-center justify-between border-b border-neutral-100 px-5 py-2;
+  @apply flex items-center justify-between gap-3 pb-0 pl-6 pr-4 pt-4;
 }
 
 .modal_title {
-  @apply text-lg font-semibold text-black;
+  @apply m-0 text-[13px] font-semibold uppercase tracking-[0.1em];
 }
 
 .modal_close {
-  @apply flex h-8 w-8 items-center justify-center rounded-full text-2xl leading-none text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-black;
+  @apply flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border-0;
+  background: rgb(255 255 255 / 0.45);
+  color: var(--ink);
 }
 
 .modal_body {
-  @apply p-5;
+  @apply px-0 pb-0;
+}
+
+.confirm_body {
+  @apply flex flex-col gap-3.5 px-7 pb-7;
+}
+
+.confirm_text {
+  @apply m-0 text-[15.5px] leading-relaxed;
+  color: var(--soft);
+}
+
+.confirm_actions {
+  @apply mt-2 flex justify-end gap-2;
 }
 
 .loading_dots_page {
@@ -336,125 +607,462 @@ textarea {
   @apply flex min-h-[260px] w-full items-center justify-center;
 }
 
-/* Note form (modal + edit page) */
+/* Note form (inside the modal) */
 .note_form {
-  @apply flex flex-col rounded-2xl p-5;
+  @apply flex flex-col;
+}
+
+.modal_panel .note_form {
+  background: transparent;
+}
+
+.note_form_fields {
+  @apply flex flex-col gap-2 px-6 pt-2;
 }
 
 .note_form_title {
-  @apply mb-2 w-full bg-transparent text-xl font-semibold text-black placeholder:text-neutral-400;
+  @apply w-full py-2 text-[32px] leading-tight;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
 .note_form_body {
-  @apply mb-4 w-full bg-transparent text-sm leading-relaxed text-neutral-800 placeholder:text-neutral-400;
+  @apply min-h-[240px] w-full text-[17px] leading-[1.65];
+  color: var(--ink);
+}
+
+.note_form_title::placeholder,
+.note_form_body::placeholder {
+  color: rgb(22 21 15 / 0.45);
+}
+
+.note_form_divider {
+  @apply mx-6;
+  border-top: 1.5px dashed rgb(22 21 15 / 0.25);
 }
 
 .note_form_footer {
-  @apply flex items-center justify-between gap-4;
+  @apply flex flex-wrap items-center justify-between gap-4 py-4 pl-6 pr-4;
+}
+
+.note_form_meta {
+  @apply flex flex-wrap items-center gap-3.5;
+}
+
+.note_form_swatches {
+  @apply flex flex-wrap gap-2;
+}
+
+.note_form_swatch {
+  @apply h-9 w-9 cursor-pointer rounded-full;
+  border: 2px solid rgb(22 21 15 / 0.35);
+}
+
+.note_form_swatch[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink);
+}
+
+.note_form_words {
+  @apply text-[13px];
+  color: var(--soft);
 }
 
 .note_form_actions {
   @apply flex items-center gap-2;
 }
 
-.note_form_actions .outline_btn,
 .note_form_actions .black_btn {
-  @apply h-10 min-w-[5.75rem] px-5;
+  box-shadow: 3px 3px 0 rgb(22 21 15 / 0.25);
 }
 
-.note_form_color_btn {
-  @apply rounded-full p-0.5 transition-transform hover:scale-105;
-}
-
-.note_form_color_dot {
-  @apply grid h-8 w-8 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-full border-2 border-black/20 shadow-sm;
-}
-
-.note_form_color_menu {
-  @apply absolute bottom-full left-0 mb-2 flex rounded-xl border border-neutral-200 bg-white p-1 shadow-lg;
-}
-
-.note_form_color_option {
-  @apply h-10 w-10 transition-opacity hover:opacity-80;
-}
-
-.note_form_color_option_selected {
-  box-shadow: inset 0 0 0 2px #000;
-}
-
-/* Landing page */
-.home_page {
-  @apply mx-auto max-w-screen-2xl;
-}
-
-.home_hero {
-  @apply flex flex-col items-center justify-center gap-3 overflow-hidden px-4 pb-8 pt-10 text-center sm:px-6 sm:pt-14 lg:px-8;
-}
-
-.home_title {
-  @apply text-center text-3xl font-bold leading-tight sm:text-5xl md:text-6xl;
-}
-
-.home_tagline {
-  @apply mb-2 max-w-[605px] text-center text-sm font-medium text-neutral-500 md:text-lg;
-}
-
-.home_cta {
-  @apply flex items-center justify-center rounded-full border border-black bg-transparent px-8 py-2.5 text-center font-inter text-base font-semibold text-black transition-all hover:bg-black hover:text-white sm:px-10 sm:text-xl;
-}
-
-.home_section {
-  @apply mx-auto flex max-w-[700px] flex-col items-center gap-3 justify-center px-4 py-10 sm:px-6 lg:px-8;
-}
-
-.home_section_title {
-  @apply text-center text-3xl font-bold sm:text-4xl md:text-[40px];
-}
-
-.home_section_text {
-  @apply mb-4 text-center text-sm font-medium leading-relaxed text-neutral-500 md:text-lg;
-}
-
-.home_section_link {
-  @apply rounded-full border border-black px-6 py-2.5 text-sm font-semibold transition-colors hover:bg-black hover:text-white sm:text-base;
-}
-
-.home_illustration {
-  @apply w-full object-contain;
-}
-
-.home_footer {
-  @apply mx-auto flex w-full max-w-screen-2xl flex-col items-center justify-between gap-2 border-t border-neutral-200 px-4 py-2 text-sm text-neutral-500 sm:flex-row sm:px-6 lg:px-8;
-}
-
-.home_footer_brand {
-  @apply text-base font-bold text-black sm:text-lg;
-}
-
-.home_slider {
-  @apply mx-auto mt-8 flex w-full max-w-6xl flex-col items-stretch justify-center gap-4 px-2 sm:gap-5 md:mt-4 md:flex-row md:items-end md:gap-6 lg:gap-8;
-}
-
-.home_slider_card {
-  @apply flex min-h-[220px] w-full flex-col items-start rounded-2xl border border-black/5 p-6 shadow-sm transition-shadow duration-300 hover:shadow-md sm:min-h-[250px] sm:p-8 md:max-w-[350px];
-}
-
-.home_slider_card_offset {
-  @apply md:mb-16 lg:mb-24;
-}
-
+/* Sign-in prompt */
 .sign_in_prompt {
-  @apply mx-auto flex max-w-sm flex-col items-center rounded-2xl border border-dashed border-neutral-200 bg-white px-8 py-12 text-center shadow-sm;
+  @apply mx-auto mt-6 flex max-w-sm flex-col items-center gap-4 bg-white px-8 py-12 text-center md:mt-16;
+  border: 2px solid var(--ink);
+  border-radius: 8px 8px 28px 8px;
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .sign_in_prompt_text {
-  @apply mt-4 text-base font-medium text-neutral-700;
+  @apply m-0 text-base font-medium;
+  color: var(--soft);
 }
 
-.home_slider_card_title {
-  @apply mb-2 text-start text-[24px] font-bold;
+/* Nav (landing) */
+.nav_bar {
+  @apply absolute inset-x-0 top-0 z-10 flex h-[92px] flex-wrap items-center justify-between gap-4;
 }
 
-.home_slider_card_text {
-  @apply text-start text-sm leading-relaxed;
+.nav_actions {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.nav_link {
+  @apply hidden min-h-11 items-center px-3.5 text-[15px] font-medium hover:text-[#5a5545] sm:inline-flex;
+}
+
+/* One button family: ink primary, outlined secondary, same radius, step on hover, press on click */
+.nav_pill,
+.home_cta {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2.5 font-semibold;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  transition: transform 0.15s ease;
+}
+
+.nav_pill:hover,
+.home_cta:hover {
+  transform: translateY(-1px);
+}
+
+.nav_pill:active,
+.home_cta:active {
+  transform: translateY(1px);
+}
+
+.nav_pill {
+  @apply min-h-11 px-5 text-[15px];
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.nav_pill_outline {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.nav_profile {
+  @apply hidden rounded-full sm:block;
+  border: 2px solid var(--ink);
+}
+
+/* Landing page: one .wrap (64px margin at 1440) per section; splits put text in columns 1-6 and the visual in 8-12 */
+.wrap {
+  @apply mx-auto w-full max-w-[1312px] px-6 lg:w-[calc(100%-128px)] lg:px-0;
+}
+
+.home_split {
+  @apply grid content-center items-start gap-x-6 gap-y-12 lg:grid-cols-12;
+}
+
+.home_split > :first-child {
+  @apply lg:col-span-6;
+}
+
+.home_split > :last-child {
+  @apply lg:col-span-5 lg:col-start-8;
+}
+
+.home_hero .home_split {
+  @apply content-start pb-24 pt-[124px];
+}
+
+.home_how_inner {
+  @apply py-24;
+}
+
+/* The close and the footer share one block: row 1 the sign-up pitch, row 2 the footer line */
+.home_closing_inner {
+  @apply flex flex-col pb-12;
+}
+
+.home_close {
+  @apply min-h-0 flex-1 pb-12 pt-24 lg:pb-8;
+}
+
+.home_hero_copy {
+  @apply flex min-w-0 flex-col gap-7;
+}
+
+.home_title {
+  @apply m-0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(42px, 5.6vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.home_tagline {
+  @apply m-0 max-w-[520px] text-[19px] leading-relaxed;
+  color: var(--body);
+}
+
+.home_cta_row {
+  @apply flex flex-wrap items-center gap-x-7 gap-y-1;
+}
+
+.home_cta {
+  @apply min-h-14 px-[26px] text-[17px];
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.home_cta_secondary {
+  @apply inline-flex min-h-11 items-center text-[17px] font-semibold underline decoration-2 underline-offset-[6px];
+  text-decoration-color: var(--dash);
+  transition: text-decoration-color 0.15s ease;
+}
+
+.home_cta_secondary:hover {
+  text-decoration-color: var(--ink);
+}
+
+.home_fineprint {
+  @apply -mt-3 mb-0 text-[15px];
+  color: var(--muted);
+}
+
+.home_mock_wrap {
+  @apply flex min-w-0;
+}
+
+.home_mock {
+  @apply flex w-full flex-col gap-[18px] bg-white p-[22px];
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 10px 10px 0 var(--ink);
+}
+
+.home_mock_head {
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+
+.home_mock_title {
+  @apply text-xl font-bold;
+  font-family: var(--font-display);
+}
+
+.home_chip {
+  @apply min-h-9 cursor-pointer rounded-full px-3 text-[13px] font-semibold;
+  color: var(--ink);
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px #d9d4c4;
+}
+
+.home_chip[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.home_mock_grid {
+  /* Always two fixed rows so filtering to fewer notes doesn't resize the hero */
+  @apply grid grid-cols-2 grid-rows-[repeat(2,180px)] gap-3;
+}
+
+.home_mock_note {
+  @apply flex min-h-[180px] flex-col gap-2 p-4;
+  border-radius: 4px 4px 18px 4px;
+}
+
+.home_mock_note_title {
+  @apply text-[17px] font-bold leading-tight;
+  font-family: var(--font-display);
+}
+
+.home_mock_note_body {
+  @apply text-[13.5px] leading-normal;
+  color: var(--soft);
+}
+
+.home_mock_note_when {
+  @apply mt-auto text-xs font-medium;
+  color: var(--body);
+}
+
+.home_how {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.home_how_copy {
+  @apply flex min-w-0 flex-col gap-6;
+}
+
+.home_h2,
+.home_story_title {
+  @apply m-0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(34px, 4.2vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.home_how_text {
+  @apply m-0 max-w-[460px] text-[17px] leading-relaxed text-[#c9c4b4];
+}
+
+.home_features {
+  @apply m-0 mt-2 list-none p-0;
+}
+
+.home_feature {
+  @apply flex flex-col gap-1.5 py-5 lg:py-7;
+  border-top: 1px solid rgb(251 250 245 / 0.16);
+}
+
+.home_feature_title {
+  @apply m-0 text-[22px] font-bold leading-tight;
+  font-family: var(--font-display);
+}
+
+.home_feature_text {
+  @apply m-0 max-w-[46ch] text-[16px] leading-relaxed text-[#c9c4b4];
+}
+
+.home_how_visual {
+  @apply flex min-w-0 self-center;
+}
+
+.home_editor {
+  @apply flex min-h-[360px] w-full flex-col gap-4 p-8 lg:min-h-[420px];
+  color: var(--ink);
+  border-radius: 6px 6px 32px 6px;
+}
+
+.home_editor_label {
+  @apply self-start rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em];
+  background: rgb(255 255 255 / 0.55);
+}
+
+.home_editor_title {
+  @apply text-[36px] font-extrabold leading-none;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.home_editor_body {
+  @apply text-lg leading-relaxed;
+  color: var(--soft);
+}
+
+.home_editor_swatches {
+  @apply mt-auto flex flex-wrap gap-2.5;
+}
+
+.home_swatch {
+  @apply block h-8 w-8 rounded-full;
+  border: 1.5px solid rgb(22 21 15 / 0.35);
+}
+
+.home_swatch_on {
+  border: 2px solid var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.home_editor_foot {
+  @apply flex items-center gap-2 text-sm font-medium;
+  color: var(--body);
+}
+
+.home_story_art_wrap {
+  @apply flex min-w-0 self-center;
+}
+
+.home_story_art {
+  @apply relative flex aspect-[6/5] w-full items-center justify-center;
+}
+
+.home_story_back {
+  @apply absolute;
+  inset: 0 10% 10% 0;
+  background: var(--yellow);
+  border-radius: 6px 6px 40px 6px;
+}
+
+.home_story_front {
+  @apply absolute bg-white;
+  inset: 10% 0 0 10%;
+  border: 2px solid var(--ink);
+  border-radius: 6px 6px 40px 6px;
+}
+
+.home_story_word {
+  @apply relative flex flex-col items-center gap-3;
+  margin: 10% 0 0 10%;
+}
+
+.home_story_kanji {
+  font-family: "Noto Serif JP", serif;
+  font-weight: 900;
+  font-size: clamp(44px, 5vw, 76px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.home_story_romaji {
+  @apply text-lg font-medium uppercase tracking-[0.18em];
+  color: var(--body);
+}
+
+.home_story_copy {
+  @apply flex min-w-0 flex-col items-start gap-[22px] lg:gap-11;
+}
+
+.home_story_text {
+  @apply m-0 text-[19px] leading-[1.65];
+  color: var(--body);
+}
+
+.home_close_cta {
+  @apply mt-2;
+}
+
+.home_footer_inner {
+  @apply flex flex-wrap items-center justify-between gap-3 py-7;
+}
+
+.home_footer_brand {
+  @apply text-xl font-extrabold;
+  font-family: var(--font-display);
+}
+
+.home_footer_text {
+  @apply text-sm;
+  color: var(--muted);
+}
+
+/* The hero enters once on load */
+@keyframes home-enter {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+[data-enter] > * {
+  animation: home-enter 0.6s ease-out both;
+}
+
+[data-enter] > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-enter] > * {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Confirm dialog: big display title instead of the small editor label */
+.modal_panel_small .modal_header {
+  @apply pl-7 pt-5;
+}
+
+.modal_panel_small .modal_title {
+  @apply text-[28px] normal-case tracking-[-0.02em];
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.modal_body .error_banner {
+  @apply mx-6 mt-2;
 }

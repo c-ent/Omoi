@@ -2,64 +2,32 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
-import { signIn, signOut, useSession, getProviders } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
+import Logo from "@components/ui/Logo";
+import SignInButton from "@components/auth/SignInButton";
 
 export default function Nav() {
   const { data: session } = useSession();
-  const [providers, setProviders] = useState(null);
-
-  useEffect(() => {
-    getProviders().then(setProviders);
-  }, []);
 
   return (
-    <header className="nav_bar">
-      <nav className="nav_inner" aria-label="Main">
-        <Link href="/" className="nav_brand">
-          <Image
-            src="/assets/images/logo.svg"
-            alt=""
-            width={30}
-            height={30}
-            className="shrink-0 object-contain"
-          />
-          <span className="logo_text">Omoi</span>
-        </Link>
-
-        <div className="nav_actions">
-          {session?.user ? (
-            <>
-              <Link href="/notes" className="outline_btn hidden sm:inline-flex">
-                Notes
-              </Link>
-              <button type="button" onClick={() => signOut()} className="outline_btn">
-                Sign out
-              </button>
-              {session.user.image && (
-                <Image
-                  src={session.user.image}
-                  width={36}
-                  height={36}
-                  className="nav_profile"
-                  alt=""
-                />
-              )}
-            </>
-          ) : (
-            providers &&
-            Object.values(providers).map((provider) => (
-              <button
-                type="button"
-                key={provider.id}
-                onClick={() => signIn(provider.id)}
-                className="black_btn"
-              >
-                Sign in
-              </button>
-            ))
-          )}
-        </div>
+    <header className="nav nav_bar wrap">
+      <a href="#main" className="skip-link">Skip to content</a>
+      <Logo />
+      <nav className="nav_actions" aria-label="Main">
+        <a href="#how" className="nav_link">How notes work</a>
+        {session?.user ? (
+          <>
+            <Link href="/notes" className="nav_pill">My notes</Link>
+            <button type="button" onClick={() => signOut()} className="nav_pill nav_pill_outline">
+              Sign out
+            </button>
+            {session.user.image && (
+              <Image src={session.user.image} width={40} height={40} className="nav_profile" alt="" />
+            )}
+          </>
+        ) : (
+          <SignInButton className="nav_pill" callbackUrl="/notes" />
+        )}
       </nav>
     </header>
   );

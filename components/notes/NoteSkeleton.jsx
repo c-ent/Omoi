@@ -1,18 +1,16 @@
 const NoteCardSkeleton = () => (
-  <div className="note_card bg-gray-100 flex items-center justify-start animate-pulse">
-    <div className="note-skeleton p-2 rounded w-full animate-pulse">
-      <div className="h-4 w-3/5 bg-gray-300 mb-4" />
-      <div className="h-4 bg-gray-200 mb-1" />
-      <div className="h-4 bg-gray-200 mb-1" />
-      <div className="h-4 bg-gray-200 mb-1" />
-    </div>
+  <div className="note_card animate-pulse bg-[#f3f0e6]">
+    <div className="mb-3 h-5 w-3/5 rounded bg-[#e4e0d3]" />
+    <div className="mb-1.5 h-3.5 rounded bg-[#eeebe1]" />
+    <div className="mb-1.5 h-3.5 rounded bg-[#eeebe1]" />
+    <div className="h-3.5 w-4/5 rounded bg-[#eeebe1]" />
   </div>
 );
 
 export default function NoteSkeleton() {
   return (
-    <div className="notes_layout">
-      {Array.from({ length: 12 }).map((_, i) => (
+    <div className="notes_layout notes_layout_selecting" aria-busy="true" aria-label="Loading notes">
+      {Array.from({ length: 6 }).map((_, i) => (
         <NoteCardSkeleton key={i} />
       ))}
     </div>

@@ -9,19 +9,14 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        satoshi: ['Satoshi', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'sans-serif'],
+        body: ['"Familjen Grotesk"', 'sans-serif'],
       },
       colors: {
-        'primary-orange': '#FF5722',
-      }
+        ink: '#16150F',
+        paper: '#FBFAF5',
+      },
     },
   },
-  safelist: [
-    "bg-red-200",
-    "bg-yellow-200",
-    "bg-blue-200",
-    "bg-green-200",
-  ],
   plugins: [],
 }
