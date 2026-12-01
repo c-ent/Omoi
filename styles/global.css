@@ -44,9 +44,10 @@ a {
   text-decoration: none;
 }
 
+/* Ink, not a note color, so selection shows on every card color */
 ::selection {
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 :focus-visible {
@@ -702,6 +703,24 @@ textarea {
   box-shadow: 3px 3px 0 rgb(22 21 15 / 0.25);
 }
 
+/* In-flight trash/delete/restore: dim, pulse and lock the card */
+.note_card_busy {
+  pointer-events: none;
+  animation: note-card-busy 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes note-card-busy {
+  from { opacity: 0.7; }
+  to { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note_card_busy {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
 /* Modal */
 .modal_overlay {
   @apply fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6;
@@ -782,7 +801,7 @@ textarea {
 }
 
 .note_form_title {
-  @apply w-full py-2 text-[32px] leading-tight;
+  @apply w-full resize-none overflow-hidden py-2 text-[32px] leading-tight;
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -792,6 +811,13 @@ textarea {
 .note_form_body {
   @apply min-h-[240px] w-full text-[17px] leading-[1.65];
   color: var(--ink);
+}
+
+/* Doubled class so it beats .note_form_words, which is declared later */
+.note_form_limit.note_form_limit {
+  @apply m-0 inline-flex w-fit items-center rounded-full px-3 py-1 text-[13px] font-bold;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .note_form_title::placeholder,

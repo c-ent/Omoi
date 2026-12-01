@@ -19,6 +19,7 @@ export default function TrashNotes({ initialNotes = [] }) {
   const [bulkError, setBulkError] = useState("");
   const [selecting, setSelecting] = useState(false);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
+  const [pendingIds, setPendingIds] = useState([]);
   const { selectedIds, selectAll, toggleSelect, handleSelectAll, clearSelection } =
     useMultiSelect(notes);
 
@@ -65,7 +66,9 @@ export default function TrashNotes({ initialNotes = [] }) {
 
   // Runs `action` on each note and reports how many failed.
   const runBulk = async (targets, action, verb) => {
+    setPendingIds(targets.map((note) => note._id));
     const results = await Promise.allSettled(targets.map((note) => action(note)));
+    setPendingIds([]);
     const failedCount = results.filter(
       (result) => result.status === "rejected" || result.value === false
     ).length;
@@ -173,6 +176,7 @@ export default function TrashNotes({ initialNotes = [] }) {
               onToggleSelect={() => toggleSelect(note._id)}
               handleDelete={() => handleDelete(note)}
               handleRestore={() => restoreNote(note)}
+              pending={pendingIds.includes(note._id)}
             />
           ))}
         </div>

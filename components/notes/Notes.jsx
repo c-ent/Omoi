@@ -27,6 +27,7 @@ export default function Notes({ data, handleEdit, handleTrash, loading, error, o
   const [query, setQuery] = useState("");
   const [selecting, setSelecting] = useState(false);
   const [bulkError, setBulkError] = useState("");
+  const [pendingIds, setPendingIds] = useState([]);
 
   const q = query.trim().toLowerCase();
   const visible = data.filter(
@@ -48,7 +49,9 @@ export default function Notes({ data, handleEdit, handleTrash, loading, error, o
       .map((noteId) => data.find((item) => item._id === noteId))
       .filter(Boolean);
 
+    setPendingIds(notesToTrash.map((note) => note._id));
     const results = await Promise.allSettled(notesToTrash.map((note) => handleTrash(note)));
+    setPendingIds([]);
     const failedCount = results.filter(
       (result) => result.status === "rejected" || result.value === false
     ).length;
@@ -140,6 +143,7 @@ export default function Notes({ data, handleEdit, handleTrash, loading, error, o
                 onToggleSelect={() => toggleSelect(note._id)}
                 handleEdit={() => handleEdit(note)}
                 handleTrash={() => handleTrash(note)}
+                pending={pendingIds.includes(note._id)}
               />
             ))}
             {!selecting && (
