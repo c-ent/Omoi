@@ -21,6 +21,8 @@
   --purple: #d9c8ff;
   --pink: #ffc4e1;
   --orange: #ffc98a;
+  --teal: #a3e4da;
+  --lime: #e0f28c;
   --gray: #e0dccf;
   --danger: #b42318;
   --font-display: "Bricolage Grotesque", sans-serif;
@@ -80,6 +82,8 @@ textarea {
 .note_purple { background: var(--purple); }
 .note_pink { background: var(--pink); }
 .note_orange { background: var(--orange); }
+.note_teal { background: var(--teal); }
+.note_lime { background: var(--lime); }
 .note_gray { background: var(--gray); }
 
 /* Brand */
@@ -260,16 +264,17 @@ textarea {
   border: 1.5px solid var(--ink);
 }
 
-.sidebar_swatch_all {
-  background: conic-gradient(var(--green) 0 25%, var(--coral) 0 50%, var(--yellow) 0 75%, var(--blue) 0);
+.sidebar_new_category {
+  @apply w-full cursor-pointer;
+  color: var(--muted);
 }
 
 .sidebar_color_item {
-  @apply relative;
+  @apply relative select-none;
 }
 
 .sidebar_color_item .sidebar_link {
-  @apply pr-[76px];
+  @apply pr-10;
 }
 
 .sidebar_row_actions {
@@ -283,6 +288,7 @@ textarea {
 }
 
 .sidebar_color_item:hover .sidebar_row_btn,
+.sidebar_color_item:has([aria-expanded="true"]) .sidebar_row_btn,
 .sidebar_color_item_dragging .sidebar_row_btn {
   opacity: 1;
 }
@@ -293,20 +299,24 @@ textarea {
   }
 }
 
-.sidebar_grip_btn {
-  cursor: grab;
-  touch-action: none; /* lets a finger drag the row instead of scrolling the drawer */
-}
-
 .sidebar_color_item_dragging {
   @apply z-10 rounded-xl;
   background: #fff;
   box-shadow: 0 8px 20px rgb(22 21 15 / 0.14), 0 1px 3px rgb(22 21 15 / 0.08);
 }
 
-.sidebar_color_item_dragging .sidebar_grip_btn {
+.sidebar_color_item_dragging,
+.sidebar_color_item_dragging .sidebar_link {
   cursor: grabbing;
-  color: var(--ink);
+}
+
+.category_error {
+  @apply m-0 text-[13px] font-medium;
+  color: var(--danger);
+}
+
+.sidebar_rename_error {
+  @apply px-3 pt-1;
 }
 
 .sidebar_color_row {
@@ -486,6 +496,36 @@ textarea {
   color: var(--ink);
 }
 
+.notes_sort {
+  @apply relative;
+}
+
+.notes_sort_trigger {
+  @apply inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-[14px] bg-white px-4 text-[15px] font-semibold transition-colors;
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+
+.notes_sort_trigger:hover,
+.notes_sort_trigger[aria-expanded="true"] {
+  border-color: var(--ink);
+}
+
+.notes_sort_trigger[aria-expanded="true"] .category_chevron {
+  transform: rotate(180deg);
+}
+
+/* Phones: the trigger wraps to the left edge, so the menu opens rightward */
+.notes_sort_panel {
+  @apply w-[220px] sm:left-auto sm:right-0;
+}
+
+.notes_sort_note {
+  @apply mx-1 mt-1 px-1.5 pb-1 pt-2 text-[12.5px];
+  border-top: 1.5px dashed var(--dash);
+  color: var(--muted);
+}
+
 .notes_info {
   @apply rounded-[14px] px-[18px] py-3.5 text-[14.5px];
   background: var(--wash);
@@ -639,6 +679,190 @@ textarea {
   @apply flex w-full items-start justify-between gap-3;
 }
 
+.note_tag {
+  @apply max-w-full truncate rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em];
+  border: 1.5px solid var(--ink);
+  background: rgb(255 255 255 / 0.55);
+  color: var(--ink);
+}
+
+.note_tag_empty {
+  border-style: dashed;
+  background: transparent;
+  color: var(--body);
+}
+
+.category_picker {
+  @apply relative max-w-full self-start;
+}
+
+.category_trigger {
+  @apply inline-flex max-w-full cursor-pointer items-center gap-1.5 px-3 py-1.5 transition-colors;
+}
+
+.category_trigger:hover,
+.category_trigger[aria-expanded="true"] {
+  background: #fff;
+}
+
+.category_chevron {
+  @apply shrink-0 transition-transform duration-200;
+}
+
+.category_trigger[aria-expanded="true"] .category_chevron {
+  transform: rotate(180deg);
+}
+
+.category_dot {
+  @apply h-2.5 w-2.5 shrink-0 rounded-full;
+  border: 1.5px solid var(--ink);
+}
+
+.category_dot_none {
+  background: #fff;
+  border-style: dashed;
+}
+
+/* Popover: the modal's ink outline and squared-off corner, scaled down */
+.category_panel {
+  @apply absolute left-0 z-30 w-[280px] max-w-[calc(100vw-48px)] bg-white p-2;
+  top: calc(100% + 8px);
+  border: 2px solid var(--ink);
+  border-radius: 8px 8px 18px 8px;
+  box-shadow: 4px 4px 0 var(--ink);
+  animation: category_pop 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes category_pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category_panel {
+    animation: none;
+  }
+}
+
+.category_menu {
+  @apply flex flex-col gap-0.5;
+}
+
+.category_option {
+  @apply flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-2.5 text-left text-[14.5px] font-medium;
+  color: var(--ink);
+}
+
+.category_option:hover,
+.category_option:focus-visible {
+  background: var(--wash);
+}
+
+.category_option:focus-visible {
+  outline-offset: -2px;
+}
+
+.category_option[aria-checked="true"] {
+  @apply font-semibold;
+}
+
+.category_option_label {
+  @apply min-w-0 flex-1 truncate;
+}
+
+.category_option_new {
+  color: var(--muted);
+}
+
+.category_option_new:hover,
+.category_option_new:focus-visible {
+  color: var(--ink);
+}
+
+.category_option_danger {
+  color: var(--danger);
+}
+
+.category_option_danger:hover,
+.category_option_danger:focus-visible {
+  background: #fdecea;
+}
+
+.category_menu_rule {
+  @apply mx-1 my-1 border-0;
+  border-top: 1.5px dashed var(--dash);
+}
+
+.category_row_menu {
+  @apply relative;
+}
+
+/* The row's actions are transformed (a stacking context), so lift the whole row over its siblings */
+.sidebar_color_item:has([aria-expanded="true"]) {
+  z-index: 20;
+}
+
+.category_row_panel {
+  @apply left-auto right-0 w-[168px];
+}
+
+.category_creator {
+  @apply flex flex-col gap-3 p-1;
+}
+
+/* Wears the chosen color, so it previews the tag the notes will get */
+.category_creator_input {
+  @apply w-full rounded-lg px-3 py-2 text-[15px] font-semibold;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+}
+
+.category_creator_input::placeholder {
+  @apply font-medium;
+  color: var(--body);
+}
+
+.category_creator_input:focus {
+  outline: none;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.category_creator_swatches {
+  @apply grid grid-cols-5 justify-items-start gap-2;
+}
+
+.category_swatch {
+  @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 hover:scale-110;
+  border: 2px solid rgb(22 21 15 / 0.3);
+  color: var(--ink);
+}
+
+.category_swatch[aria-checked="true"] {
+  border-color: var(--ink);
+}
+
+.category_creator_actions {
+  @apply flex justify-end gap-1;
+}
+
+.category_creator_actions .ghost_btn,
+.category_creator_actions .black_btn {
+  @apply min-h-9 px-4 text-sm;
+}
+
+.category_creator_actions .black_btn:disabled {
+  @apply cursor-not-allowed opacity-40;
+  box-shadow: none;
+}
+
+.sidebar_creator {
+  @apply rounded-xl p-2;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+}
+
 .note_heading {
   @apply m-0 text-xl leading-tight line-clamp-2;
   font-family: var(--font-display);
@@ -666,26 +890,75 @@ textarea {
   background: var(--ink);
 }
 
-.note_card_trash {
+.note_card_trash,
+.note_card_pin {
   @apply absolute bottom-4 right-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] transition-opacity;
   border: 1.5px solid rgb(22 21 15 / 0.25);
   background: rgb(255 255 255 / 0.55);
   color: var(--ink);
 }
 
+/* Top corner, where a real pin would go; the title wraps clear of it */
+.note_card_pin {
+  @apply bottom-auto right-2.5 top-2.5 h-8 w-8;
+}
+
+/* Without a tag row the pin sits beside the title, so the title wraps clear of it */
+.note_card:has(.note_card_pin):not(:has(.note_tag)) .note_card_top {
+  @apply pr-4;
+}
+
+.note_card_pin svg {
+  @apply transition-transform duration-200;
+}
+
+.note_card_pin:hover {
+  background: rgb(255 255 255 / 0.85);
+}
+
+/* Pinned: a filled pin pushed into the note, no box, always visible */
+.note_card_pin_on {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Pushpin red, kept apart from --danger; the ink outline keeps it legible on coral and pink cards */
+.note_card_pin_on svg {
+  fill: #e5372b;
+  transform: rotate(28deg) scale(1.15);
+}
+
+.note_card_pin_on:hover svg {
+  transform: rotate(0deg) scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note_card_pin svg {
+    transition: none;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .note_card_trash {
+  .note_card_trash,
+  .note_card_pin:not(.note_card_pin_on) {
     @apply pointer-events-none opacity-0;
   }
 
   .note_card:hover .note_card_trash,
-  .note_card_trash:focus-visible {
+  .note_card:hover .note_card_pin,
+  .note_card_trash:focus-visible,
+  .note_card_pin:focus-visible {
     @apply pointer-events-auto opacity-100;
   }
 }
 
 .note_card_actions {
   @apply mt-auto flex gap-2;
+}
+
+/* The date already takes the free space; two auto margins would split it into a gap between them */
+.note_when + .note_card_actions {
+  @apply mt-0;
 }
 
 .note_card_restore {
@@ -742,6 +1015,8 @@ textarea {
 .modal_panel:has(.note_form.note_purple) { background: var(--purple); }
 .modal_panel:has(.note_form.note_pink) { background: var(--pink); }
 .modal_panel:has(.note_form.note_orange) { background: var(--orange); }
+.modal_panel:has(.note_form.note_teal) { background: var(--teal); }
+.modal_panel:has(.note_form.note_lime) { background: var(--lime); }
 .modal_panel:has(.note_form.note_gray) { background: var(--gray); }
 
 .modal_panel_small {
@@ -838,20 +1113,6 @@ textarea {
   @apply flex flex-wrap items-center gap-3.5;
 }
 
-.note_form_swatches {
-  @apply flex flex-wrap gap-2;
-}
-
-.note_form_swatch {
-  @apply h-9 w-9 cursor-pointer rounded-full;
-  border: 2px solid rgb(22 21 15 / 0.35);
-}
-
-.note_form_swatch[aria-pressed="true"] {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink);
-}
-
 .note_form_words {
   @apply text-[13px];
   color: var(--soft);
@@ -943,6 +1204,10 @@ textarea {
   @apply lg:col-span-5 lg:col-start-8;
 }
 
+.home_hero {
+  overflow-x: clip;
+}
+
 .home_hero .home_split {
   @apply content-start pb-24 pt-[124px] lg:pb-[180px] lg:pt-[180px];
 }
@@ -1015,7 +1280,11 @@ textarea {
 }
 
 .home_mock_head {
-  @apply flex flex-wrap items-center justify-between gap-3;
+  @apply flex flex-wrap items-end justify-between gap-3;
+}
+
+.home_mock_heading {
+  @apply flex items-baseline gap-2;
 }
 
 .home_mock_title {
@@ -1023,32 +1292,50 @@ textarea {
   font-family: var(--font-display);
 }
 
-.home_chip {
-  @apply min-h-9 cursor-pointer rounded-full px-3 text-[13px] font-semibold;
-  color: var(--ink);
-  border: 2px solid transparent;
-  box-shadow: inset 0 0 0 1px #d9d4c4;
+.home_mock_count {
+  @apply text-[13px] font-medium tabular-nums;
+  color: var(--muted);
 }
 
-.home_chip[aria-pressed="true"] {
+.home_chips {
+  @apply flex flex-wrap gap-1.5;
+}
+
+/* Same dot + name as the app's category picker; the selected filter goes solid ink */
+.home_chip {
+  @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-semibold transition-colors;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+
+.home_chip:hover {
   border-color: var(--ink);
 }
 
+.home_chip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.home_chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.home_chip[aria-pressed="true"] .category_dot {
+  border-color: var(--paper);
+}
+
 .home_mock_grid {
-  @apply grid gap-3;
+  @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
 }
 
-.home_mock_grid_all {
-  @apply grid-cols-1 sm:grid-cols-2;
-}
-
-.home_mock_grid_one {
-  @apply grid-cols-1 sm:grid-cols-2;
-}
-
+/* Mirrors .note_card at mock scale */
 .home_mock_note {
   @apply flex min-h-[180px] flex-col gap-2 p-4;
-  border-radius: 4px 4px 18px 4px;
+  border-radius: 6px 6px 22px 6px;
+  box-shadow: 0 2px 0 rgb(22 21 15 / 0.08);
 }
 
 .home_mock_note_title {
@@ -1061,8 +1348,92 @@ textarea {
   color: var(--soft);
 }
 
+.home_mock_new {
+  @apply min-h-[180px] flex-col items-center justify-center gap-2.5 text-sm font-semibold;
+  color: var(--muted);
+  border: 2px dashed var(--dash);
+  border-radius: 6px 6px 22px 6px;
+}
+
+.home_mock_new_icon {
+  @apply flex h-9 w-9 items-center justify-center rounded-full bg-white;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+}
+
+.home_mock_note,
+.home_mock_new {
+  animation: home-deal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes home-deal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotate(-1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home_mock_note,
+  .home_mock_new {
+    animation: none;
+  }
+}
+
+/* Room above the mock on small screens so the pin and clip clear the hero copy */
+.home_mock_stage {
+  @apply relative mt-8 w-full lg:mt-0;
+}
+
+.home_mock_stage > .home_mock {
+  @apply relative;
+}
+
+/* Paperclip straddling the mock's top edge at the right corner */
+.home_side_clip {
+  @apply absolute z-10 h-auto w-[56px] lg:w-[72px];
+  top: -12px;
+  right: 18px;
+  color: #6f6b5d;
+  transform: rotate(-6deg);
+}
+
+/* Black pen resting diagonally across the mock's bottom-right corner */
+.home_side_pen {
+  @apply absolute z-10 h-auto w-[150px] lg:w-[220px];
+  bottom: -30px;
+  right: -14px;
+  color: var(--ink);
+  transform: rotate(-24deg);
+  filter: drop-shadow(4px 4px 0 rgba(22, 21, 15, 0.18));
+}
+
+/* Red pin head pressed into the mock's top edge, near the left corner */
+.home_side_pin {
+  @apply absolute z-10 h-auto w-[48px] lg:w-[56px];
+  top: -24px;
+  left: 28px;
+}
+
+.home_side_badge {
+  @apply absolute z-10 flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold;
+  bottom: -18px;
+  left: -10px;
+  background: var(--ink);
+  color: var(--paper);
+  transform: rotate(-4deg);
+}
+
+@media (min-width: 1024px) {
+  .home_side_clip { top: -16px; right: 24px; }
+  .home_side_pen { bottom: -34px; right: -64px; }
+  .home_side_pin { top: -28px; left: 36px; }
+  .home_side_badge { left: -22px; }
+}
+
 .home_mock_note_when {
-  @apply mt-auto text-xs font-medium;
+  @apply mt-auto flex items-center gap-1.5 text-xs font-medium;
   color: var(--body);
 }
 

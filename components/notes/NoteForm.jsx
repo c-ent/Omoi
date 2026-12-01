@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import LoadingDots from "@components/ui/LoadingDots";
-import { useNoteModal } from "@components/notes/NoteModalProvider";
+import CategoryPicker from "@components/notes/CategoryPicker";
 import { DEFAULT_NOTE_COLOR, MAX_NOTE_BODY_LENGTH, MAX_NOTE_TITLE_LENGTH, getColorClass } from "@lib/note-validation";
 
 // "N characters left" once a field is 80% full; null before that.
@@ -13,7 +13,6 @@ function limitHint(value, max) {
 }
 
 export default function NoteForm({ type, note, setNote, handleSubmit, submitting, onCancel }) {
-  const { colorKeys, colorLabel } = useNoteModal();
   const selectedColor = note.bgColor || DEFAULT_NOTE_COLOR;
   const titleRef = useRef(null);
   const [titleFocused, setTitleFocused] = useState(false);
@@ -33,6 +32,10 @@ export default function NoteForm({ type, note, setNote, handleSubmit, submitting
   return (
     <form onSubmit={handleSubmit} className={`note_form ${getColorClass(selectedColor)}`}>
       <div className="note_form_fields">
+        <CategoryPicker
+          value={selectedColor}
+          onChange={(key) => setNote({ ...note, bgColor: key ?? DEFAULT_NOTE_COLOR })}
+        />
         <label htmlFor="note-title" className="sr-only">Title</label>
         <textarea
           id="note-title"
@@ -73,19 +76,6 @@ export default function NoteForm({ type, note, setNote, handleSubmit, submitting
 
       <div className="note_form_footer">
         <div className="note_form_meta">
-          <div className="note_form_swatches" role="group" aria-label="Note color">
-            {colorKeys.map((colorKey) => (
-              <button
-                key={colorKey}
-                type="button"
-                aria-label={colorLabel(colorKey)}
-                title={colorLabel(colorKey)}
-                aria-pressed={selectedColor === colorKey}
-                className={`note_form_swatch ${getColorClass(colorKey)}`}
-                onClick={() => setNote({ ...note, bgColor: colorKey })}
-              />
-            ))}
-          </div>
           <span
             id="note-body-limit"
             className={`note_form_words ${bodyHint ? "note_form_limit" : ""}`}

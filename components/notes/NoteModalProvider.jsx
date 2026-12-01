@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import Modal from "@components/ui/Modal";
 import CreateNoteForm from "@components/notes/CreateNoteForm";
 import EditNoteForm from "@components/notes/EditNoteForm";
-import { NOTE_COLOR_KEYS, NOTE_COLOR_LABELS } from "@lib/note-validation";
+import { DEFAULT_NOTE_COLOR, NOTE_COLOR_KEYS, NOTE_COLOR_LABELS } from "@lib/note-validation";
 
 const NoteModalContext = createContext(null);
 
@@ -34,6 +34,14 @@ export function NoteModalProvider({ children, initialColorPrefs }) {
     (key) => colorLabels[key] || NOTE_COLOR_LABELS[key],
     [colorLabels]
   );
+
+  // A category is a color the user has named. Uncategorized notes keep the default color,
+  // so it is never offered for a new category.
+  const categories = colorKeys.filter((key) => colorLabels[key]);
+  const freeColors = colorKeys.filter((key) => !colorLabels[key] && key !== DEFAULT_NOTE_COLOR);
+  // Case-insensitive, so "ideas" and "Ideas" can't both exist. exceptKey lets a rename keep its own name.
+  const nameTaken = (name, exceptKey) =>
+    categories.some((key) => key !== exceptKey && colorLabels[key].toLowerCase() === name.trim().toLowerCase());
 
   // Optimistic: applies the change at once, rolls back that field if the save fails.
   const saveColorPref = useCallback(async (field, value, previous, setter) => {
@@ -115,6 +123,10 @@ export function NoteModalProvider({ children, initialColorPrefs }) {
         isOpen,
         colorKeys,
         colorLabel,
+        colorLabels,
+        categories,
+        freeColors,
+        nameTaken,
         renameColor,
         reorderColors,
       }}
