@@ -171,9 +171,10 @@ function ColorFilters({ onNavigate }) {
               }}
               aria-current={active ? "page" : undefined}
               className={`sidebar_link sidebar_link_small ${active ? "sidebar_link_active" : ""}`}
+              title={label}
             >
               <span className={`sidebar_swatch ${key ? getColorClass(key) : "sidebar_swatch_all"}`} />
-              <span className="truncate">{label}</span>
+              <span className="sidebar_label truncate">{label}</span>
             </Link>
             {key && signedIn && (
               <div className="sidebar_row_actions">
@@ -246,7 +247,7 @@ export default function Sidebar() {
       {expanded && (
         <button
           type="button"
-          className="sidebar_overlay md:hidden"
+          className="sidebar_overlay lg:hidden"
           onClick={closeSidebar}
           aria-label="Close sidebar"
         />
@@ -258,7 +259,16 @@ export default function Sidebar() {
             <Logo href="/notes" className="sidebar_brand" onClick={closeSidebar} />
             <button
               type="button"
-              className="icon_btn md:hidden"
+              className="icon_btn sidebar_rail_toggle"
+              onClick={toggleSidebar}
+              aria-label="Expand sidebar"
+              aria-expanded={false}
+            >
+              <Icon name="menu" size={20} />
+            </button>
+            <button
+              type="button"
+              className="icon_btn sidebar_close_btn lg:!hidden"
               onClick={closeSidebar}
               aria-label="Close sidebar"
             >
@@ -279,7 +289,7 @@ export default function Sidebar() {
             }}
           >
             <Icon name="plus" strokeWidth={2.4} />
-            New note
+            <span className="sidebar_label">New note</span>
           </button>
 
           <nav className="sidebar_nav" aria-label="Main">
@@ -292,9 +302,10 @@ export default function Sidebar() {
                   onClick={closeSidebar}
                   aria-current={active ? "page" : undefined}
                   className={`sidebar_link ${active ? "sidebar_link_active" : ""}`}
+                  title={item.label}
                 >
                   <Icon name={item.icon} />
-                  {item.label}
+                  <span className="sidebar_label">{item.label}</span>
                 </Link>
               );
             })}
@@ -321,7 +332,7 @@ export default function Sidebar() {
                 <button
                   type="button"
                   onClick={() => signOut()}
-                  className="icon_btn"
+                  className="icon_btn sidebar_signout"
                   aria-label="Sign out"
                   title="Sign out"
                 >
@@ -329,7 +340,10 @@ export default function Sidebar() {
                 </button>
               </>
             ) : (
-              <SignInButton className="black_btn w-full" />
+              <SignInButton className="black_btn sidebar_signin w-full">
+                <Icon name="login" />
+                <span className="sidebar_label">Sign in</span>
+              </SignInButton>
             )}
           </div>
         </div>
