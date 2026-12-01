@@ -322,6 +322,105 @@ textarea {
   border-color: var(--ink);
 }
 
+/* Tablet (md to lg): icon rail that expands over the page */
+.sidebar_rail_toggle {
+  display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .notes_main {
+    padding-left: 76px;
+  }
+
+  .sidebar {
+    position: fixed;
+    transition-property: transform, width;
+  }
+
+  .sidebar:not(.sidebar_expanded) {
+    width: 76px;
+  }
+
+  /* Same padding in both states so icons never move; the width change just reveals the labels. */
+  .sidebar_inner {
+    padding-inline: 16px;
+    overflow-x: hidden;
+  }
+
+  /* Icons keep their size; the label takes what's left (zero in the rail) and grows as the panel opens. */
+  .sidebar_label {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+    text-align: left;
+  }
+
+  :is(.sidebar_link, .sidebar_create_btn, .sidebar_signin) > svg {
+    flex-shrink: 0;
+  }
+
+  /* Each row clips its own label, so widening the panel uncovers text that's already in place. */
+  .sidebar_link,
+  .sidebar_create_btn,
+  .sidebar_signin {
+    overflow: hidden;
+  }
+
+  .sidebar_create_btn,
+  .sidebar_signin {
+    justify-content: flex-start;
+    padding-left: 11px;
+  }
+
+  /* Right-side controls sit at their open-state x (228px content width) so they don't ride the edge. */
+  .sidebar_header {
+    position: relative;
+  }
+
+  .sidebar_rail_toggle {
+    display: flex;
+    position: absolute;
+    left: 0;
+  }
+
+  .sidebar_close_btn {
+    position: absolute;
+    left: 184px;
+  }
+
+  .sidebar_row_actions {
+    left: 152px;
+    right: auto;
+  }
+
+  .sidebar_footer .sidebar_user_info {
+    flex: 0 0 120px;
+  }
+
+  /* Hidden in the rail; shown at once on open, hidden only after the close finishes. */
+  .sidebar :is(.sidebar_section_label, .sidebar_user_info, .sidebar_brand, .sidebar_close_btn, .sidebar_row_actions, .sidebar_signout) {
+    transition: visibility 0s;
+  }
+
+  .sidebar:not(.sidebar_expanded) :is(.sidebar_section_label, .sidebar_user_info, .sidebar_brand, .sidebar_close_btn, .sidebar_row_actions, .sidebar_signout) {
+    visibility: hidden;
+    transition: visibility 0s 300ms;
+  }
+
+  .sidebar_expanded .sidebar_rail_toggle {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar * {
+    transition: none !important;
+  }
+}
+
 .sidebar_footer {
   @apply mt-auto flex items-center gap-3 pt-3 md:pt-[18px];
   border-top: 1.5px solid var(--line-soft);
