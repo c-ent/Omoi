@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import NoteCard from "@components/notes/NoteCard";
@@ -9,8 +9,12 @@ import NotesToolbar from "@components/notes/NotesToolbar";
 import ErrorBanner from "@components/ui/ErrorBanner";
 import Icon from "@components/ui/Icon";
 import { useMultiSelect } from "@hooks/useMultiSelect";
+import usePopover from "@hooks/usePopover";
 import { useNoteModal } from "@components/notes/NoteModalProvider";
 import { isValidColorKey } from "@lib/note-validation";
+import { NOTE_SORTS, sortNotes } from "@lib/sort-notes";
+
+const SORT_STORAGE_KEY = "omoi:noteSort";
 
 function greeting(name) {
   const hour = new Date().getHours();
@@ -19,7 +23,57 @@ function greeting(name) {
   return `Good ${part}${first ? `, ${first}` : ""}`;
 }
 
-export default function Notes({ data, handleEdit, handleTrash, loading, error, onDismissError }) {
+function SortMenu({ value, onChange }) {
+  const { open, setOpen, close, rootRef, triggerRef, onKeyDown } = usePopover();
+
+  // Land on the current choice so arrows start from it.
+  useEffect(() => {
+    if (open) rootRef.current?.querySelector('[aria-checked="true"]')?.focus();
+  }, [open, rootRef]);
+
+  return (
+    <div className="notes_sort" ref={rootRef} onKeyDown={onKeyDown}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="notes_sort_trigger"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Sort notes: ${NOTE_SORTS[value]}`}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="lines" size={18} className="shrink-0 text-[#5a5545]" />
+        <span className="truncate">{NOTE_SORTS[value]}</span>
+        <Icon name="chevron" size={14} strokeWidth={2.4} className="category_chevron" />
+      </button>
+      {open && (
+        <div className="category_panel notes_sort_panel">
+          <div role="menu" aria-label="Sort notes" className="category_menu">
+            {Object.entries(NOTE_SORTS).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="menuitemradio"
+                aria-checked={value === key}
+                className="category_option"
+                onClick={() => {
+                  onChange(key);
+                  close();
+                }}
+              >
+                <span className="category_option_label">{label}</span>
+                {value === key && <Icon name="check" size={16} strokeWidth={2.4} />}
+              </button>
+            ))}
+          </div>
+          <p className="notes_sort_note">Pinned notes stay on top.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Notes({ data, handleEdit, handleTrash, handlePin, loading, error, onDismissError }) {
   const { openCreateNote, colorLabel: labelFor } = useNoteModal();
   const { data: session } = useSession();
   const color = useSearchParams().get("color");
@@ -28,12 +82,31 @@ export default function Notes({ data, handleEdit, handleTrash, loading, error, o
   const [selecting, setSelecting] = useState(false);
   const [bulkError, setBulkError] = useState("");
   const [pendingIds, setPendingIds] = useState([]);
+  const [sort, setSort] = useState("edited");
+
+  // Read after mount so the server render and first client render match.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SORT_STORAGE_KEY);
+      if (saved in NOTE_SORTS) setSort(saved);
+    } catch {}
+  }, []);
+
+  const changeSort = (value) => {
+    setSort(value);
+    try {
+      localStorage.setItem(SORT_STORAGE_KEY, value);
+    } catch {}
+  };
 
   const q = query.trim().toLowerCase();
-  const visible = data.filter(
-    (note) =>
-      (!colorLabel || note.bgColor === color) &&
-      (!q || `${note.noteTitle} ${note.noteBody}`.toLowerCase().includes(q))
+  const visible = sortNotes(
+    data.filter(
+      (note) =>
+        (!colorLabel || note.bgColor === color) &&
+        (!q || `${note.noteTitle} ${note.noteBody}`.toLowerCase().includes(q))
+    ),
+    sort
   );
 
   const { selectedIds, selectAll, toggleSelect, handleSelectAll, clearSelection } =
@@ -99,6 +172,7 @@ export default function Notes({ data, handleEdit, handleTrash, loading, error, o
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
+            <SortMenu value={sort} onChange={changeSort} />
             <button
               type="button"
               onClick={toggleSelecting}
@@ -143,6 +217,7 @@ export default function Notes({ data, handleEdit, handleTrash, loading, error, o
                 onToggleSelect={() => toggleSelect(note._id)}
                 handleEdit={() => handleEdit(note)}
                 handleTrash={() => handleTrash(note)}
+                handlePin={handlePin && (() => handlePin(note))}
                 pending={pendingIds.includes(note._id)}
               />
             ))}

@@ -1,9 +1,10 @@
 import User from "@models/user";
+import Note from "@models/notes";
 import { requireAuth } from "@lib/api-auth";
 import { jsonError } from "@lib/api-errors";
 import { connectToDB } from "@lib/db";
 import { getColorPrefs, toColorPrefs } from "@lib/color-prefs";
-import { sanitizeColorLabels, sanitizeColorOrder } from "@lib/note-validation";
+import { DEFAULT_NOTE_COLOR, sanitizeColorLabels, sanitizeColorOrder } from "@lib/note-validation";
 
 export async function GET() {
   const { session, error } = await requireAuth();
@@ -36,11 +37,26 @@ export async function PATCH(request) {
 
   try {
     await connectToDB();
-    const user = await User.findByIdAndUpdate(session.user.id, update, {
-      new: true,
+    // Previous state, so a removed name (deleted category) can be detected below.
+    const before = await User.findByIdAndUpdate(session.user.id, update, {
       projection: "colorLabels colorOrder",
     }).lean();
-    if (!user) return jsonError("User not found", 404);
+    if (!before) return jsonError("User not found", 404);
+    const user = { ...before, ...update };
+
+    // A deleted category's notes go back to the default color, so a future category
+    // reusing that color doesn't silently pick them up. Trashed notes included.
+    if (update.colorLabels) {
+      const removed = Object.keys(before.colorLabels ?? {}).filter(
+        (key) => before.colorLabels[key] && !update.colorLabels[key] && key !== DEFAULT_NOTE_COLOR
+      );
+      if (removed.length) {
+        await Note.updateMany(
+          { creator: session.user.id, bgColor: { $in: removed } },
+          { bgColor: DEFAULT_NOTE_COLOR }
+        );
+      }
+    }
     return Response.json(toColorPrefs(user));
   } catch {
     return jsonError("Failed to save color settings", 500);

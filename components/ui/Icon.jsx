@@ -9,6 +9,7 @@ const PATHS = {
     </>
   ),
   trash: <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />,
+  pin: <path d="M12 17v5M9 3h6l-1 6 3 4v2H7v-2l3-4-1-6Z" />,
   login: <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />,
   logout: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
   search: (
@@ -28,7 +29,10 @@ const PATHS = {
   restore: <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   lines: <path d="M5 8h14M5 13h10M5 18h6" />,
-  grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  chevron: <path d="m6 9 6 6 6-6" />,
+  more: <path d="M12 5h.01M12 12h.01M12 19h.01" />,
   pen: (
     <>
       <path d="M12 20h9" />

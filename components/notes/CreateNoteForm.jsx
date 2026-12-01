@@ -2,19 +2,25 @@
 
 import { useState } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import NoteForm from "@components/notes/NoteForm";
 import LoadingDots from "@components/ui/LoadingDots";
 import SignInPrompt from "@components/auth/SignInPrompt";
 import ErrorBanner from "@components/ui/ErrorBanner";
-import { DEFAULT_NOTE_COLOR } from "@lib/note-validation";
+import { DEFAULT_NOTE_COLOR, NOTE_COLOR_KEYS } from "@lib/note-validation";
 
 export default function CreateNoteForm({ onSuccess, onCancel }) {
   const router = useRouter();
   const { status } = useSession();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [note, setNote] = useState({ noteTitle: "", noteBody: "", bgColor: DEFAULT_NOTE_COLOR });
+  // Creating from inside a category/color view starts the note in that color (= that category).
+  const viewColor = useSearchParams().get("color");
+  const [note, setNote] = useState({
+    noteTitle: "",
+    noteBody: "",
+    bgColor: NOTE_COLOR_KEYS.includes(viewColor) ? viewColor : DEFAULT_NOTE_COLOR,
+  });
 
   if (status === "loading") return <LoadingDots variant="inline" />;
   if (status === "unauthenticated") return <SignInPrompt message="Sign in to create notes" />;
