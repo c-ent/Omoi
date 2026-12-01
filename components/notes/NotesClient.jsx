@@ -48,7 +48,7 @@ function NotesClientInner({ initialNotes }) {
   }, [searchParams, openCreateNote, openEditNote, router]);
 
   const handleEdit = (note) => {
-    openEditNote(note._id);
+    openEditNote(note._id, note);
   };
 
   const handleTrash = async (note) => {

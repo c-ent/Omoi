@@ -196,7 +196,8 @@ textarea {
 
 /* Sidebar */
 .sidebar_mobile_toggle {
-  @apply fixed left-4 top-3 z-[60] flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-white md:hidden;
+  /* Below .sidebar (z-50) so the closing slide covers it. */
+  @apply fixed left-4 top-3 z-[45] flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-white md:hidden;
   border: 1.5px solid var(--ink);
 }
 
@@ -215,8 +216,11 @@ textarea {
 }
 
 .sidebar_inner {
-  /* Mobile: start below the fixed ☰ toggle (top-3 + 40px) so it doesn't cover the logo. */
-  @apply flex h-full flex-col gap-5 overflow-y-auto px-[18px] pb-4 pt-16 md:gap-7 md:pb-6 md:pt-6;
+  @apply flex h-full flex-col gap-5 overflow-y-auto px-[18px] pb-4 pt-4 md:gap-7 md:pb-6 md:pt-6;
+}
+
+.sidebar_header {
+  @apply flex items-center justify-between;
 }
 
 .sidebar_brand {
@@ -419,6 +423,64 @@ textarea {
 .notes_layout {
   @apply grid gap-[22px];
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+/* Loading skeleton: same shape as .note_card. The paper-colored inset wash
+   fades the .note_<color> background so it reads as "loading". */
+.note_skeleton {
+  @apply relative flex min-h-[250px] flex-col gap-2.5 overflow-hidden p-6;
+  border-radius: 6px 6px 26px 6px;
+  box-shadow: inset 0 0 0 100vmax rgb(251 250 245 / 0.6), 0 2px 0 rgb(22 21 15 / 0.05);
+  animation: note-skeleton-in 0.4s ease-out both;
+  animation-delay: var(--delay);
+}
+
+/* Light sweep across each card, offset per card so they shimmer in a wave */
+.note_skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: note-skeleton-shimmer 1.6s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+.note_skeleton_bar {
+  @apply h-3 rounded-full;
+  background: rgb(22 21 15 / 0.08);
+}
+
+.note_skeleton_title {
+  @apply mb-2 h-5 w-3/5 rounded-md;
+  background: rgb(22 21 15 / 0.14);
+}
+
+.note_skeleton_when {
+  @apply mt-auto h-3 w-24;
+}
+
+.note_skeleton_subtitle {
+  @apply h-3.5 w-40;
+  background: var(--line);
+}
+
+.note_skeleton_heading {
+  @apply h-9 w-64 max-w-full rounded-lg sm:h-[52px] sm:w-80;
+  background: var(--line);
+}
+
+@keyframes note-skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
+@keyframes note-skeleton-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note_skeleton { animation: none; }
+  .note_skeleton::after { display: none; }
 }
 
 .notes_new_tile {
@@ -766,7 +828,7 @@ textarea {
 
 /* The close and the footer share one block: row 1 the sign-up pitch, row 2 the footer line */
 .home_closing_inner {
-  @apply flex flex-col pb-12;
+  @apply flex flex-col;
 }
 
 .home_close {
