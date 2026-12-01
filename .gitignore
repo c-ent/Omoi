@@ -38,3 +38,7 @@ next-env.d.ts
 .env.local
 .env.development
 .env.production
+
+# local design artifacts
+/shots/
+*.zip

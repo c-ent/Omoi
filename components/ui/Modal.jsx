@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import Icon from "@components/ui/Icon";
 
-export default function Modal({ isOpen, onClose, title, children }) {
-  const panelRef = useRef(null);
-
+export default function Modal({ isOpen, onClose, title, panelClassName = "", children }) {
   useEffect(() => {
     if (!isOpen) return;
 
@@ -26,8 +25,7 @@ export default function Modal({ isOpen, onClose, title, children }) {
   return (
     <div className="modal_overlay" role="presentation" onClick={onClose}>
       <div
-        ref={panelRef}
-        className="modal_panel"
+        className={`modal_panel ${panelClassName}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? "modal-title" : undefined}
@@ -40,7 +38,7 @@ export default function Modal({ isOpen, onClose, title, children }) {
             </h2>
           )}
           <button type="button" onClick={onClose} className="modal_close" aria-label="Close">
-            ×
+            <Icon name="close" strokeWidth={2.2} />
           </button>
         </div>
         <div className="modal_body">{children}</div>

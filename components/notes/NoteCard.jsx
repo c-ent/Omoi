@@ -1,83 +1,83 @@
 "use client";
 
-import Image from "next/image";
-import { useSession } from "next-auth/react";
-import { usePathname } from "next/navigation";
+import Icon from "@components/ui/Icon";
 import { getColorClass } from "@lib/note-validation";
-import { getCreatorId } from "@lib/note-ownership";
+import { formatRelativeDay } from "@lib/format-date";
 
 export default function NoteCard({
   note,
-  isSelected,
+  selecting = false,
+  isSelected = false,
   onToggleSelect,
   handleEdit,
   handleTrash,
   handleDelete,
   handleRestore,
 }) {
-  const { data: session } = useSession();
-  const pathname = usePathname();
-  const isOwner = session?.user?.id === getCreatorId(note.creator);
-  const isTrashPage = pathname === "/notes/trash";
-  const isNotesPage = pathname === "/notes";
-  const showActions = isNotesPage || (isOwner && isTrashPage);
+  const isTrash = Boolean(handleRestore);
+  const onCardClick = selecting ? onToggleSelect : handleEdit;
+  const day = formatRelativeDay(note.updatedAt);
 
   return (
     <article
-      className={`note_card ${getColorClass(note.bgColor)} ${
+      className={`note_card ${getColorClass(note.bgColor)} ${onCardClick ? "note_card_clickable" : ""} ${
         isSelected ? "note_card_selected" : ""
       }`}
     >
-      <label
-        className={`note_card_checkbox ${isSelected ? "note_card_checkbox_visible" : ""}`}
-      >
-        <input
-          type="checkbox"
-          checked={isSelected}
-          onChange={onToggleSelect}
-          className="sr-only"
-        />
-        <Image
-          src={isSelected ? "/assets/icons/checked.svg" : "/assets/icons/uncheck.svg"}
-          alt=""
-          width={24}
-          height={24}
-          className="object-contain"
-        />
-      </label>
-
-      <h2 className="note_heading line-clamp-2">{note.noteTitle}</h2>
+      <div className="note_card_top">
+        <h2 className="note_heading">{note.noteTitle}</h2>
+        {selecting && (
+          <span className={`note_card_check ${isSelected ? "note_card_check_on" : ""}`} aria-hidden="true">
+            {isSelected && <Icon name="check" size={14} strokeWidth={3.2} />}
+          </span>
+        )}
+      </div>
       <p className="note_body">{note.noteBody}</p>
+      {day && (
+        <span className="note_when" suppressHydrationWarning>
+          <Icon name="clock" size={14} />
+          {isTrash ? "Deleted" : "Edited"} {day}
+        </span>
+      )}
 
-      {showActions && (
-        <div
-          className={`note_card_actions ${isSelected ? "note_card_actions_visible" : ""}`}
+      {/* Whole-card hit area: opens the note, or toggles it while selecting */}
+      {onCardClick && (
+        <button
+          type="button"
+          onClick={onCardClick}
+          className="absolute inset-0 z-[1] cursor-pointer rounded-[inherit] border-0 bg-transparent"
+          aria-label={selecting ? `Select "${note.noteTitle}"` : `Edit "${note.noteTitle}"`}
+          aria-pressed={selecting ? isSelected : undefined}
+        />
+      )}
+
+      {!selecting && handleTrash && (
+        <button
+          type="button"
+          onClick={handleTrash}
+          className="note_card_trash z-[2]"
+          aria-label={`Move "${note.noteTitle}" to trash`}
+          title="Move to trash"
         >
-          {isNotesPage && handleEdit && (
-            <button type="button" onClick={handleEdit} className="note_card_action" title="Edit">
-              <Image src="/assets/icons/pen.svg" alt="" width={18} height={18} />
-            </button>
-          )}
-          {isNotesPage && handleTrash && (
-            <button
-              type="button"
-              onClick={handleTrash}
-              className="note_card_action note_card_action_danger"
-              title="Move to trash"
-            >
-              <Image src="/assets/icons/trash.svg" alt="" width={18} height={18} />
-            </button>
-          )}
-          {isOwner && isTrashPage && (
-            <>
-              <button type="button" onClick={handleRestore} className="note_card_action" title="Restore">
-                <Image src="/assets/icons/restore.svg" alt="" width={18} height={18} />
-              </button>
-              <button type="button" onClick={handleDelete} className="note_card_action note_card_action_danger" title="Delete">
-                <Image src="/assets/icons/delete.svg" alt="" width={18} height={18} />
-              </button>
-            </>
-          )}
+          <Icon name="trash" size={16} />
+        </button>
+      )}
+
+      {!selecting && isTrash && (
+        <div className="note_card_actions">
+          <button type="button" onClick={handleRestore} className="note_card_restore">
+            <Icon name="restore" size={16} />
+            Restore
+          </button>
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="note_card_delete"
+            aria-label={`Delete "${note.noteTitle}" forever`}
+            title="Delete forever"
+          >
+            <Icon name="trash" size={16} />
+          </button>
         </div>
       )}
     </article>

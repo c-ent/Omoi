@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
-import Image from "next/image";
 import NoteCard from "@components/notes/NoteCard";
-import NoteSkeleton from "@components/notes/NoteSkeleton";
 import NotesToolbar from "@components/notes/NotesToolbar";
 import ErrorBanner from "@components/ui/ErrorBanner";
 import LoadingDots from "@components/ui/LoadingDots";
+import Modal from "@components/ui/Modal";
+import Icon from "@components/ui/Icon";
 import SignInPrompt from "@components/auth/SignInPrompt";
 import { useMultiSelect } from "@hooks/useMultiSelect";
 
@@ -16,6 +17,8 @@ export default function TrashNotes({ initialNotes = [] }) {
   const [notes, setNotes] = useState(initialNotes);
   const [error, setError] = useState("");
   const [bulkError, setBulkError] = useState("");
+  const [selecting, setSelecting] = useState(false);
+  const [confirmEmpty, setConfirmEmpty] = useState(false);
   const { selectedIds, selectAll, toggleSelect, handleSelectAll, clearSelection } =
     useMultiSelect(notes);
 
@@ -60,55 +63,41 @@ export default function TrashNotes({ initialNotes = [] }) {
     }
   };
 
-  const handleDeleteSelected = async () => {
-    const notesToDelete = selectedIds
-      .map((noteId) => notes.find((item) => item._id === noteId))
-      .filter(Boolean);
-
-    const results = await Promise.allSettled(notesToDelete.map((note) => handleDelete(note)));
+  // Runs `action` on each note and reports how many failed.
+  const runBulk = async (targets, action, verb) => {
+    const results = await Promise.allSettled(targets.map((note) => action(note)));
     const failedCount = results.filter(
       (result) => result.status === "rejected" || result.value === false
     ).length;
 
     if (failedCount > 0) {
       setBulkError(
-        failedCount === 1
-          ? "1 note could not be deleted."
-          : `${failedCount} notes could not be deleted.`
+        failedCount === 1 ? `1 note could not be ${verb}.` : `${failedCount} notes could not be ${verb}.`
       );
     }
 
     clearSelection();
+    setSelecting(false);
   };
 
-  const handleRestoreSelected = async () => {
-    const notesToRestore = selectedIds
-      .map((noteId) => notes.find((item) => item._id === noteId))
-      .filter(Boolean);
+  const selectedNotes = () =>
+    selectedIds.map((noteId) => notes.find((item) => item._id === noteId)).filter(Boolean);
 
-    const results = await Promise.allSettled(notesToRestore.map((note) => restoreNote(note)));
-    const failedCount = results.filter(
-      (result) => result.status === "rejected" || result.value === false
-    ).length;
-
-    if (failedCount > 0) {
-      setBulkError(
-        failedCount === 1
-          ? "1 note could not be restored."
-          : `${failedCount} notes could not be restored.`
-      );
-    }
-
-    clearSelection();
+  const handleDeleteSelected = () => runBulk(selectedNotes(), handleDelete, "deleted");
+  const handleRestoreSelected = () => runBulk(selectedNotes(), restoreNote, "restored");
+  const handleEmptyTrash = () => {
+    setConfirmEmpty(false);
+    runBulk(notes, handleDelete, "deleted");
   };
 
   if (status === "loading") return <LoadingDots />;
   if (status === "unauthenticated") return <SignInPrompt />;
 
   const displayError = bulkError || error;
+  const count = notes.length;
 
   return (
-    <section className="w-full">
+    <>
       <ErrorBanner
         message={displayError}
         onDismiss={() => {
@@ -118,15 +107,42 @@ export default function TrashNotes({ initialNotes = [] }) {
       />
 
       <header className="notes_page_header">
-        <div>
+        <div className="notes_page_heading">
+          <p className="notes_page_subtitle">{count === 1 ? "1 deleted note" : `${count} deleted notes`}</p>
           <h1 className="notes_page_title">Trash</h1>
-          <p className="notes_page_subtitle">
-            {`${notes.length} deleted ${notes.length === 1 ? "note" : "notes"}`}
-          </p>
         </div>
+        {count > 0 && (
+          <div className="notes_page_actions">
+            <button
+              type="button"
+              onClick={() => {
+                setSelecting((prev) => !prev);
+                clearSelection();
+              }}
+              aria-pressed={selecting}
+              className="outline_btn min-h-[46px] rounded-[14px]"
+            >
+              {selecting ? "Done" : "Select"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmEmpty(true)}
+              className="danger_outline_btn min-h-[46px] rounded-[14px]"
+            >
+              <Icon name="trash" />
+              Empty all
+            </button>
+          </div>
+        )}
       </header>
 
-      {notes.length > 0 && (
+      {count > 0 && (
+        <p className="notes_info">
+          Restore a note to put it back in your list, or delete it forever. Deleting forever can&apos;t be undone.
+        </p>
+      )}
+
+      {selecting && (
         <NotesToolbar
           selectedCount={selectedIds.length}
           selectAll={selectAll}
@@ -138,32 +154,53 @@ export default function TrashNotes({ initialNotes = [] }) {
         />
       )}
 
-      {notes.length === 0 ? (
+      {count === 0 ? (
         <div className="notes_empty">
-          <Image
-            src="/assets/icons/trash.svg"
-            alt=""
-            width={40}
-            height={40}
-            className="object-contain opacity-30"
-          />
           <p className="notes_empty_title">Trash is empty</p>
-          <p className="notes_empty_text">Deleted notes will appear here.</p>
+          <p className="notes_empty_text">Notes you delete will show up here.</p>
+          <Link href="/notes" className="mt-1.5 text-[15px] font-semibold underline underline-offset-4">
+            Back to your notes
+          </Link>
         </div>
       ) : (
-        <div className="notes_layout">
+        <div className={`notes_layout ${selecting ? "notes_layout_selecting" : ""}`}>
           {notes.map((note) => (
             <NoteCard
               key={note._id}
               note={note}
+              selecting={selecting}
+              isSelected={selectedIds.includes(note._id)}
+              onToggleSelect={() => toggleSelect(note._id)}
               handleDelete={() => handleDelete(note)}
               handleRestore={() => restoreNote(note)}
-              onToggleSelect={() => toggleSelect(note._id)}
-              isSelected={selectedIds.includes(note._id)}
             />
           ))}
         </div>
       )}
-    </section>
+
+      <Modal
+        isOpen={confirmEmpty}
+        onClose={() => setConfirmEmpty(false)}
+        title="Empty the trash?"
+        panelClassName="modal_panel_small"
+      >
+        <div className="confirm_body">
+          <p className="confirm_text">
+            {count === 1
+              ? "The 1 note in your trash will be deleted forever."
+              : `All ${count} notes in your trash will be deleted forever.`}{" "}
+            This can&apos;t be undone.
+          </p>
+          <div className="confirm_actions">
+            <button type="button" onClick={() => setConfirmEmpty(false)} className="ghost_btn">
+              Keep them
+            </button>
+            <button type="button" onClick={handleEmptyTrash} className="danger_btn">
+              Delete forever
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </>
   );
 }

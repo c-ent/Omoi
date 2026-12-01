@@ -24,14 +24,14 @@ export default function LoadingDots({ variant = "page" }) {
   if (variant === "inline") {
     return (
       <div className="loading_dots_inline">
-        <Dots className="text-yellow-500" />
+        <Dots className="text-ink" />
       </div>
     );
   }
 
   return (
     <div className="loading_dots_page">
-      <Dots className="text-yellow-400" />
+      <Dots className="text-ink" />
     </div>
   );
 }

@@ -1,17 +1,68 @@
 "use client";
 
-import { createContext, useCallback, useContext, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Modal from "@components/ui/Modal";
 import CreateNoteForm from "@components/notes/CreateNoteForm";
 import EditNoteForm from "@components/notes/EditNoteForm";
+import { NOTE_COLOR_KEYS, NOTE_COLOR_LABELS } from "@lib/note-validation";
 
 const NoteModalContext = createContext(null);
 
-export function NoteModalProvider({ children }) {
+export function NoteModalProvider({ children, initialColorPrefs }) {
   const [modal, setModal] = useState(null);
   const [formKey, setFormKey] = useState(0);
   const onCreatedRef = useRef(null);
   const onUpdatedRef = useRef(null);
+  const [colorLabels, setColorLabels] = useState(initialColorPrefs?.colorLabels ?? {});
+  const [colorKeys, setColorKeys] = useState(initialColorPrefs?.colorOrder ?? NOTE_COLOR_KEYS);
+
+  // User's own color names and order live here so the sidebar, form and page title stay in sync.
+  // Normally they arrive from the server; fetch only if that failed.
+  useEffect(() => {
+    if (initialColorPrefs) return;
+    fetch("/api/user/colors")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((prefs) => {
+        if (!prefs) return;
+        setColorLabels(prefs.colorLabels);
+        setColorKeys(prefs.colorOrder);
+      })
+      .catch(() => {});
+  }, [initialColorPrefs]);
+
+  const colorLabel = useCallback(
+    (key) => colorLabels[key] || NOTE_COLOR_LABELS[key],
+    [colorLabels]
+  );
+
+  // Optimistic: applies the change at once, rolls back that field if the save fails.
+  const saveColorPref = useCallback(async (field, value, previous, setter) => {
+    setter(value);
+    try {
+      const res = await fetch("/api/user/colors", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: value }),
+      });
+      if (!res.ok) throw new Error();
+      setter((await res.json())[field]);
+      return true;
+    } catch {
+      setter(previous);
+      return false;
+    }
+  }, []);
+
+  const renameColor = useCallback(
+    (key, label) =>
+      saveColorPref("colorLabels", { ...colorLabels, [key]: label.trim() }, colorLabels, setColorLabels),
+    [colorLabels, saveColorPref]
+  );
+
+  const reorderColors = useCallback(
+    (order) => saveColorPref("colorOrder", order, colorKeys, setColorKeys),
+    [colorKeys, saveColorPref]
+  );
 
   const openCreateNote = useCallback(() => {
     setFormKey((key) => key + 1);
@@ -61,6 +112,10 @@ export function NoteModalProvider({ children }) {
         registerOnCreated,
         registerOnUpdated,
         isOpen,
+        colorKeys,
+        colorLabel,
+        renameColor,
+        reorderColors,
       }}
     >
       {children}
