@@ -5,6 +5,7 @@ import {
   validateNoteFields,
   validateBgColor,
   validateIsDeleted,
+  validateIsPinned,
   sanitizeBgColor,
   isValidNoteId,
   invalidNoteIdResponse,
@@ -41,11 +42,12 @@ export async function PATCH(request, { params }) {
   const { id } = await params;
   if (!isValidNoteId(id)) return invalidNoteIdResponse();
 
-  const { noteTitle, noteBody, bgColor, isDeleted } = await request.json();
+  const { noteTitle, noteBody, bgColor, isDeleted, isPinned } = await request.json();
   const validationError =
     validateNoteFields({ noteTitle, noteBody }) ??
     validateBgColor(bgColor) ??
-    validateIsDeleted(isDeleted);
+    validateIsDeleted(isDeleted) ??
+    validateIsPinned(isPinned);
 
   if (validationError) {
     return jsonError(validationError, 400);
@@ -67,6 +69,7 @@ export async function PATCH(request, { params }) {
       noteBody,
       bgColor: sanitizeBgColor(bgColor),
       isDeleted,
+      isPinned,
     });
 
     return Response.json(updatedNote);

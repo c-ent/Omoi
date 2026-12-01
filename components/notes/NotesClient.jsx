@@ -72,6 +72,23 @@ function NotesClientInner({ initialNotes }) {
     }
   };
 
+  const handlePin = async (note) => {
+    try {
+      const response = await fetch(`/api/note/${note._id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isPinned: !note.isPinned }),
+      });
+
+      if (response.ok) {
+        const updated = await response.json();
+        setNotes((prev) => prev.map((item) => (item._id === updated._id ? updated : item)));
+        return;
+      }
+    } catch {}
+    setError(note.isPinned ? "Could not unpin note." : "Could not pin note.");
+  };
+
   if (status === "loading") return <LoadingDots />;
   if (status === "unauthenticated") return <SignInPrompt />;
 
@@ -80,6 +97,7 @@ function NotesClientInner({ initialNotes }) {
       data={notes}
       handleEdit={handleEdit}
       handleTrash={handleTrash}
+      handlePin={handlePin}
       error={error}
       onDismissError={() => setError("")}
     />

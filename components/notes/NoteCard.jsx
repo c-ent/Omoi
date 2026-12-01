@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Icon from "@components/ui/Icon";
 import { getColorClass } from "@lib/note-validation";
+import { useNoteModal } from "@components/notes/NoteModalProvider";
 import { formatRelativeDay } from "@lib/format-date";
 
 export default function NoteCard({
@@ -12,10 +13,12 @@ export default function NoteCard({
   onToggleSelect,
   handleEdit,
   handleTrash,
+  handlePin,
   handleDelete,
   handleRestore,
   pending = false,
 }) {
+  const { colorLabels } = useNoteModal();
   const [busy, setBusy] = useState(false);
   const isBusy = busy || pending;
   // Keeps the card dimmed until the request settles; on success the parent removes it.
@@ -31,6 +34,7 @@ export default function NoteCard({
   const isTrash = Boolean(handleRestore);
   const onCardClick = selecting ? onToggleSelect : handleEdit;
   const day = formatRelativeDay(note.updatedAt);
+  const tag = colorLabels[note.bgColor]; // only categorized notes get a tag
 
   return (
     <article
@@ -39,6 +43,7 @@ export default function NoteCard({
       } ${isBusy ? "note_card_busy" : ""}`}
       aria-busy={isBusy || undefined}
     >
+      {tag && <span className="note_tag self-start">{tag}</span>}
       <div className="note_card_top">
         <h2 className="note_heading">{note.noteTitle}</h2>
         {selecting && (
@@ -64,6 +69,20 @@ export default function NoteCard({
           aria-label={selecting ? `Select "${note.noteTitle}"` : `Edit "${note.noteTitle}"`}
           aria-pressed={selecting ? isSelected : undefined}
         />
+      )}
+
+      {!selecting && handlePin && (
+        <button
+          type="button"
+          onClick={run(handlePin)}
+          disabled={isBusy}
+          className={`note_card_pin z-[2] ${note.isPinned ? "note_card_pin_on" : ""}`}
+          aria-pressed={Boolean(note.isPinned)}
+          aria-label={`${note.isPinned ? "Unpin" : "Pin"} "${note.noteTitle}"`}
+          title={note.isPinned ? "Unpin" : "Pin to top"}
+        >
+          <Icon name="pin" size={16} />
+        </button>
       )}
 
       {!selecting && handleTrash && (

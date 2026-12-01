@@ -11,8 +11,8 @@ const FEATURES = [
     text: "Open a note and write what is on your mind. It stays until you delete it.",
   },
   {
-    title: "Sort notes by color",
-    text: "Pick one of 8 colors and name it yourself, like Ideas or Urgent, then filter your list by it.",
+    title: "Sort notes by category",
+    text: "Make your own categories, like Ideas or Urgent, give each one a color, then filter your list by them.",
   },
   {
     title: "Notes only you can open",
@@ -21,7 +21,7 @@ const FEATURES = [
 ];
 
 // Mirrors NOTE_COLOR_KEYS in lib/note-validation.js (not imported: that module pulls in mongoose)
-const SWATCHES = ["yellow", "red", "blue", "green", "purple", "pink", "orange", "gray"];
+const SWATCHES = ["yellow", "red", "blue", "green", "purple", "pink", "orange", "teal", "lime", "gray"];
 
 function EditorMock() {
   return (
@@ -56,8 +56,8 @@ export default function HomePage() {
               <div className="home_hero_copy">
                 <h1 className="home_title">A note app for thoughts worth keeping.</h1>
                 <p className="home_tagline">
-                  Omoi is a notebook for the ideas that show up at odd hours. Write them down, sort them with
-                  8 colors you name yourself, and pick up where you left off.
+                  Omoi is a notebook for the ideas that show up at odd hours. Write them down, sort them into
+                  categories you name and color yourself, and pick up where you left off.
                 </p>
                 <div className="home_cta_row">
                   <Link href="/notes" className="home_cta">
