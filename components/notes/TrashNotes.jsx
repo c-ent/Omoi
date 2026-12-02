@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import NoteCard from "@components/notes/NoteCard";
@@ -23,9 +23,12 @@ export default function TrashNotes({ initialNotes = [] }) {
   const { selectedIds, selectAll, toggleSelect, handleSelectAll, clearSelection } =
     useMultiSelect(notes);
 
-  useEffect(() => {
+  // New server data (e.g. after router.refresh) replaces local edits
+  const [prevInitialNotes, setPrevInitialNotes] = useState(initialNotes);
+  if (initialNotes !== prevInitialNotes) {
+    setPrevInitialNotes(initialNotes);
     setNotes(initialNotes);
-  }, [initialNotes]);
+  }
 
   const handleDelete = async (note) => {
     try {

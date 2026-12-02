@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo } from "react";
 import {
   pruneSelection,
   resolveSelectAll,
@@ -37,13 +37,15 @@ export function useMultiSelect(items = [], getItemId = defaultGetItemId) {
     setSelectedIds([]);
   }, []);
 
-  useEffect(() => {
-    const ids = itemIdsKey ? itemIdsKey.split("\0") : [];
+  // Drop selected ids whose items are gone, as soon as the list changes
+  const [prevItemIdsKey, setPrevItemIdsKey] = useState(itemIdsKey);
+  if (itemIdsKey !== prevItemIdsKey) {
+    setPrevItemIdsKey(itemIdsKey);
     setSelectedIds((prev) => {
-      const next = pruneSelection(prev, ids);
+      const next = pruneSelection(prev, itemIds);
       return selectionsEqual(prev, next) ? prev : next;
     });
-  }, [itemIdsKey]);
+  }
 
   return { selectedIds, selectAll, toggleSelect, handleSelectAll, clearSelection };
 }

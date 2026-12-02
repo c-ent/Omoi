@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import NoteCard from "@components/notes/NoteCard";
@@ -15,6 +15,27 @@ import { isValidColorKey } from "@lib/note-validation";
 import { NOTE_SORTS, sortNotes } from "@lib/sort-notes";
 
 const SORT_STORAGE_KEY = "omoi:noteSort";
+
+// Saved sort as an external store: the server snapshot keeps the first render matching SSR
+const sortListeners = new Set();
+const subscribeSort = (listener) => {
+  sortListeners.add(listener);
+  return () => sortListeners.delete(listener);
+};
+const readSort = () => {
+  try {
+    const saved = localStorage.getItem(SORT_STORAGE_KEY);
+    return saved in NOTE_SORTS ? saved : "edited";
+  } catch {
+    return "edited";
+  }
+};
+const saveSort = (value) => {
+  try {
+    localStorage.setItem(SORT_STORAGE_KEY, value);
+  } catch {}
+  sortListeners.forEach((listener) => listener());
+};
 
 function greeting(name) {
   const hour = new Date().getHours();
@@ -82,22 +103,7 @@ export default function Notes({ data, handleEdit, handleTrash, handlePin, loadin
   const [selecting, setSelecting] = useState(false);
   const [bulkError, setBulkError] = useState("");
   const [pendingIds, setPendingIds] = useState([]);
-  const [sort, setSort] = useState("edited");
-
-  // Read after mount so the server render and first client render match.
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SORT_STORAGE_KEY);
-      if (saved in NOTE_SORTS) setSort(saved);
-    } catch {}
-  }, []);
-
-  const changeSort = (value) => {
-    setSort(value);
-    try {
-      localStorage.setItem(SORT_STORAGE_KEY, value);
-    } catch {}
-  };
+  const sort = useSyncExternalStore(subscribeSort, readSort, () => "edited");
 
   const q = query.trim().toLowerCase();
   const visible = sortNotes(
@@ -172,7 +178,7 @@ export default function Notes({ data, handleEdit, handleTrash, handlePin, loadin
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
-            <SortMenu value={sort} onChange={changeSort} />
+            <SortMenu value={sort} onChange={saveSort} />
             <button
               type="button"
               onClick={toggleSelecting}
