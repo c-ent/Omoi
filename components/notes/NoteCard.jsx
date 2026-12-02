@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Icon from "@components/ui/Icon";
 import { getColorClass } from "@lib/note-validation";
-import { useNoteModal } from "@components/notes/NoteModalProvider";
+import { useCategories } from "@components/categories/CategoriesProvider";
 import { formatRelativeDay } from "@lib/format-date";
 
 export default function NoteCard({
@@ -18,7 +18,7 @@ export default function NoteCard({
   handleRestore,
   pending = false,
 }) {
-  const { colorLabels } = useNoteModal();
+  const { colorLabels } = useCategories();
   const [busy, setBusy] = useState(false);
   const isBusy = busy || pending;
   // Keeps the card dimmed until the request settles; on success the parent removes it.
@@ -31,7 +31,7 @@ export default function NoteCard({
     }
   };
 
-  const isTrash = Boolean(handleRestore);
+  const isTrash = Boolean(note.isDeleted);
   const onCardClick = selecting ? onToggleSelect : handleEdit;
   const day = formatRelativeDay(note.updatedAt);
   const tag = colorLabels[note.bgColor]; // only categorized notes get a tag
@@ -65,7 +65,7 @@ export default function NoteCard({
         <button
           type="button"
           onClick={onCardClick}
-          className="absolute inset-0 z-[1] cursor-pointer rounded-[inherit] border-0 bg-transparent"
+          className="absolute inset-0 z-1 cursor-pointer rounded-[inherit] border-0 bg-transparent"
           aria-label={selecting ? `Select "${note.noteTitle}"` : `Edit "${note.noteTitle}"`}
           aria-pressed={selecting ? isSelected : undefined}
         />
@@ -76,7 +76,7 @@ export default function NoteCard({
           type="button"
           onClick={run(handlePin)}
           disabled={isBusy}
-          className={`note_card_pin z-[2] ${note.isPinned ? "note_card_pin_on" : ""}`}
+          className={`note_card_pin z-2 ${note.isPinned ? "note_card_pin_on" : ""}`}
           aria-pressed={Boolean(note.isPinned)}
           aria-label={`${note.isPinned ? "Unpin" : "Pin"} "${note.noteTitle}"`}
           title={note.isPinned ? "Unpin" : "Pin to top"}
@@ -90,7 +90,7 @@ export default function NoteCard({
           type="button"
           onClick={run(handleTrash)}
           disabled={isBusy}
-          className="note_card_trash z-[2]"
+          className="note_card_trash z-2"
           aria-label={`Move "${note.noteTitle}" to trash`}
           title="Move to trash"
         >

@@ -2,14 +2,16 @@
 
 import { useId, useState } from "react";
 import Icon from "@components/ui/Icon";
-import { useNoteModal } from "@components/notes/NoteModalProvider";
+import { useCategories } from "@components/categories/CategoriesProvider";
 import { MAX_COLOR_LABEL_LENGTH, NOTE_COLOR_LABELS, getColorClass } from "@lib/note-validation";
 
 // Name + color for a new category. onDone(colorKey) after creating, onDone(null) on cancel.
 // Not a <form>: it also renders inside the note form, and forms can't nest.
 export default function CategoryCreator({ onDone }) {
-  const { freeColors, nameTaken, renameColor } = useNoteModal();
+  const { freeColors, nameTaken, createCategory } = useCategories();
   const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [picked, setColor] = useState(freeColors[0]);
   // Falls back if the picked color was taken meanwhile (e.g. by the other creator).
   const color = freeColors.includes(picked) ? picked : freeColors[0];
@@ -17,11 +19,18 @@ export default function CategoryCreator({ onDone }) {
   const taken = nameTaken(name);
   const errorId = useId();
 
-  const create = () => {
+  const create = async () => {
     const label = name.trim();
-    if (!label || !color || taken) return;
-    renameColor(color, label);
-    onDone(color);
+    if (!label || !color || taken || saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      await createCategory(color, label);
+      onDone(color);
+    } catch (createError) {
+      setError(createError.message);
+      setSaving(false);
+    }
   };
 
   return (
@@ -53,6 +62,11 @@ export default function CategoryCreator({ onDone }) {
           You already have {name.trim()}. Pick another name.
         </p>
       )}
+      {error && (
+        <p className="category_error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="category_creator_swatches" role="radiogroup" aria-label="Color">
         {freeColors.map((key) => (
           <button
@@ -73,7 +87,7 @@ export default function CategoryCreator({ onDone }) {
         <button type="button" className="ghost_btn" onClick={() => onDone(null)}>
           Cancel
         </button>
-        <button type="button" className="black_btn" onClick={create} disabled={!name.trim() || taken}>
+        <button type="button" className="black_btn" onClick={create} disabled={!name.trim() || taken || saving}>
           Create
         </button>
       </div>

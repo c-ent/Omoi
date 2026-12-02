@@ -1,13 +1,12 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@lib/auth";
-import { getNotesByUserId } from "@lib/notes";
-import NotesClient from "@components/notes/NotesClient";
+import { getAuthSession } from "@lib/api-auth";
+import { notesFor } from "@lib/notes";
+import Notes from "@components/notes/Notes";
 
 export default async function NotesPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getAuthSession();
   const notes = session?.user?.id
-    ? await getNotesByUserId(session.user.id, { isDeleted: false })
+    ? await notesFor(session.user.id).list()
     : [];
 
-  return <NotesClient initialNotes={notes} />;
+  return <Notes initialNotes={notes} />;
 }

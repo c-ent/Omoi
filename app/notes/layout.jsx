@@ -1,6 +1,6 @@
 import NotesShell from "@components/layout/NotesShell";
 import { getAuthSession } from "@lib/api-auth";
-import { getColorPrefs } from "@lib/color-prefs";
+import { getColorPrefs } from "@lib/categories";
 
 // Loads the user's color names and order on the server so the first paint already has them.
 export default async function NotesLayout({ children }) {

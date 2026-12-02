@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "@components/ui/Icon";
-import CategoryCreator from "@components/notes/CategoryCreator";
-import { useNoteModal } from "@components/notes/NoteModalProvider";
+import CategoryCreator from "@components/categories/CategoryCreator";
+import { useCategories } from "@components/categories/CategoriesProvider";
 import usePopover from "@hooks/usePopover";
 import { getColorClass } from "@lib/note-validation";
 
 // value is the note's color key; onChange(colorKey | null), null meaning "no category".
 export default function CategoryPicker({ value, onChange }) {
-  const { categories, freeColors, colorLabels } = useNoteModal();
+  const { categories, freeColors, colorLabels } = useCategories();
   const { open, setOpen, close, rootRef, triggerRef, onKeyDown } = usePopover();
   const [creating, setCreating] = useState(false);
   const menuRef = useRef(null);
