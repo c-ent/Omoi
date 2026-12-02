@@ -16,9 +16,12 @@ function NotesClientInner({ initialNotes }) {
   const [notes, setNotes] = useState(initialNotes || []);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    setNotes(initialNotes);
-  }, [initialNotes]);
+  // New server data (e.g. after router.refresh) replaces local edits
+  const [prevInitialNotes, setPrevInitialNotes] = useState(initialNotes);
+  if (initialNotes !== prevInitialNotes) {
+    setPrevInitialNotes(initialNotes);
+    setNotes(initialNotes || []);
+  }
 
   useEffect(() => {
     return registerOnCreated((newNote) => {
