@@ -21,10 +21,8 @@ export default function EditNoteForm({ noteId, initialNote, onSuccess, onCancel 
 
   useEffect(() => {
     // Opened from a card: the note is already in memory. Fetch only for ?edit=<id> links.
+    // No loading/error reset: the modal keys this form by noteId, so it mounts fresh per note.
     if (!noteId || initialNote) return;
-
-    setLoading(true);
-    setError("");
 
     fetch(`/api/note/${noteId}`)
       .then(async (res) => {
