@@ -4,9 +4,10 @@ import { Suspense, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useNoteModal } from "@components/notes/NoteModalProvider";
 import SignInButton from "@components/auth/SignInButton";
+import SignOutButton from "@components/auth/SignOutButton";
 import Logo from "@components/ui/Logo";
 import Icon from "@components/ui/Icon";
 import CategoryCreator from "@components/notes/CategoryCreator";
@@ -432,18 +433,25 @@ export default function Sidebar() {
                   <span className="sidebar_user_name">{session.user.name}</span>
                   <span className="sidebar_user_email">{session.user.email}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => signOut()}
+                <SignOutButton
                   className="icon_btn sidebar_signout"
                   aria-label="Sign out"
                   title="Sign out"
+                  pendingContent={<Icon name="logout" className="animate-pulse" />}
                 >
                   <Icon name="logout" />
-                </button>
+                </SignOutButton>
               </>
             ) : (
-              <SignInButton className="black_btn sidebar_signin w-full">
+              <SignInButton
+                className="black_btn sidebar_signin w-full"
+                pendingContent={
+                  <>
+                    <Icon name="login" className="animate-pulse" />
+                    <span className="sidebar_label">Opening Google…</span>
+                  </>
+                }
+              >
                 <Icon name="login" />
                 <span className="sidebar_label">Sign in</span>
               </SignInButton>
