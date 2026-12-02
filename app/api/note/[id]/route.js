@@ -1,104 +1,21 @@
-import { requireAuth } from "@lib/api-auth";
-import { getNoteById, updateNote, deleteNote, isNoteOwner } from "@lib/notes";
+import { authedRoute } from "@lib/api-auth";
+import { notesFor } from "@lib/notes";
 import { jsonError } from "@lib/api-errors";
-import {
-  validateNoteFields,
-  validateBgColor,
-  validateIsDeleted,
-  validateIsPinned,
-  sanitizeBgColor,
-  isValidNoteId,
-  invalidNoteIdResponse,
-} from "@lib/note-validation";
 
-export async function GET(request, { params }) {
-  const { session, error } = await requireAuth();
-  if (error) return error;
+const notFound = () => jsonError("Note not found", 404);
 
-  const { id } = await params;
-  if (!isValidNoteId(id)) return invalidNoteIdResponse();
+export const GET = authedRoute("Failed to fetch note", async ({ userId, params }) => {
+  const note = await notesFor(userId).get(params.id);
+  return note ? Response.json(note) : notFound();
+});
 
-  try {
-    const note = await getNoteById(id);
+// The Note store enforces the field rules (HttpError 400).
+export const PATCH = authedRoute("Failed to update note", async ({ userId, body, params }) => {
+  const note = await notesFor(userId).update(params.id, body);
+  return note ? Response.json(note) : notFound();
+});
 
-    if (!note) {
-      return jsonError("Note not found", 404);
-    }
-
-    if (!isNoteOwner(note, session.user.id)) {
-      return jsonError("Forbidden", 403);
-    }
-
-    return Response.json(note);
-  } catch {
-    return jsonError("Failed to fetch note", 500);
-  }
-}
-
-export async function PATCH(request, { params }) {
-  const { session, error } = await requireAuth();
-  if (error) return error;
-
-  const { id } = await params;
-  if (!isValidNoteId(id)) return invalidNoteIdResponse();
-
-  const { noteTitle, noteBody, bgColor, isDeleted, isPinned } = await request.json();
-  const validationError =
-    validateNoteFields({ noteTitle, noteBody }) ??
-    validateBgColor(bgColor) ??
-    validateIsDeleted(isDeleted) ??
-    validateIsPinned(isPinned);
-
-  if (validationError) {
-    return jsonError(validationError, 400);
-  }
-
-  try {
-    const existingNote = await getNoteById(id);
-
-    if (!existingNote) {
-      return jsonError("Note not found", 404);
-    }
-
-    if (!isNoteOwner(existingNote, session.user.id)) {
-      return jsonError("Forbidden", 403);
-    }
-
-    const updatedNote = await updateNote(id, {
-      noteTitle,
-      noteBody,
-      bgColor: sanitizeBgColor(bgColor),
-      isDeleted,
-      isPinned,
-    });
-
-    return Response.json(updatedNote);
-  } catch {
-    return jsonError("Failed to update note", 500);
-  }
-}
-
-export async function DELETE(request, { params }) {
-  const { session, error } = await requireAuth();
-  if (error) return error;
-
-  const { id } = await params;
-  if (!isValidNoteId(id)) return invalidNoteIdResponse();
-
-  try {
-    const existingNote = await getNoteById(id);
-
-    if (!existingNote) {
-      return jsonError("Note not found", 404);
-    }
-
-    if (!isNoteOwner(existingNote, session.user.id)) {
-      return jsonError("Forbidden", 403);
-    }
-
-    await deleteNote(id);
-    return Response.json({ message: "Note deleted" });
-  } catch {
-    return jsonError("Failed to delete note", 500);
-  }
-}
+export const DELETE = authedRoute("Failed to delete note", async ({ userId, params }) => {
+  const removed = await notesFor(userId).remove(params.id);
+  return removed ? Response.json({ message: "Note deleted" }) : notFound();
+});

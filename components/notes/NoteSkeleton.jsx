@@ -1,7 +1,7 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { NOTE_COLOR_KEYS, getColorClass, isValidColorKey } from "@lib/note-validation";
+import useColorView from "@hooks/useColorView";
+import { NOTE_COLOR_KEYS, getColorClass } from "@lib/note-validation";
 
 // Varied line widths so the cards don't look stamped from one mold.
 const LINES = [
@@ -15,8 +15,8 @@ const LINES = [
 
 export default function NoteSkeleton({ header = false }) {
   // Mixed note colors by default; on a color filter page, only that color.
-  const color = useSearchParams().get("color");
-  const tintFor = (i) => getColorClass(isValidColorKey(color) ? color : NOTE_COLOR_KEYS[i % NOTE_COLOR_KEYS.length]);
+  const color = useColorView();
+  const tintFor = (i) => getColorClass(color ?? NOTE_COLOR_KEYS[i % NOTE_COLOR_KEYS.length]);
 
   return (
     <div className="flex flex-col gap-7" role="status" aria-label="Loading notes">
