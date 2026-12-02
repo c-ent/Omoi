@@ -1148,6 +1148,17 @@ textarea {
   @apply flex flex-wrap items-center gap-2;
 }
 
+/* Signed in, the logo plus two pills need ~396px; below that keep the mark and hide the wordmark */
+@media (max-width: 399px) {
+  .nav_bar:has(.nav_pill_outline) .brand_text {
+    @apply sr-only;
+  }
+
+  .nav_bar:has(.nav_pill_outline) .nav_pill {
+    @apply px-4;
+  }
+}
+
 .nav_link {
   @apply hidden min-h-11 items-center px-3.5 text-[15px] font-medium hover:text-[#5a5545] sm:inline-flex;
 }

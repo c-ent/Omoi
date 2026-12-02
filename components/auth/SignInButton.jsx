@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
 
-export default function SignInButton({ className, callbackUrl, children = "Sign in" }) {
+export default function SignInButton({ className, callbackUrl, children = "Sign in", pendingContent = "Opening Google…" }) {
   const { status } = useSession();
   const [pending, setPending] = useState(false);
 
@@ -30,7 +30,7 @@ export default function SignInButton({ className, callbackUrl, children = "Sign 
       disabled={pending}
       aria-busy={pending || undefined}
     >
-      {pending ? "Opening Google…" : children}
+      {pending ? pendingContent : children}
     </button>
   );
 }
