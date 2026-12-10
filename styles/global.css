@@ -1350,7 +1350,10 @@ textarea {
 
 .hero_card {
   @apply absolute min-h-0 gap-2.5;
-  box-shadow: 0 22px 40px -22px rgb(22 21 15 / 0.35), 0 2px 0 rgb(22 21 15 / 0.08);
+  width: 54%;
+  height: 46%;
+  border-color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
   animation: hero-card-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
@@ -1361,8 +1364,6 @@ textarea {
 .hero_card_essays {
   left: 0;
   top: 11%;
-  width: 53%;
-  height: 46%;
   --tilt: -3deg;
   transform: rotate(var(--tilt));
   z-index: 1;
@@ -1371,8 +1372,6 @@ textarea {
 .hero_card_dentist {
   left: 45%;
   top: 0;
-  width: 54%;
-  height: 46%;
   --tilt: 3deg;
   transform: rotate(var(--tilt));
   z-index: 2;
@@ -1382,8 +1381,6 @@ textarea {
 .hero_card_groceries {
   left: 17%;
   top: 57%;
-  width: 54%;
-  height: 40%;
   --tilt: -1.5deg;
   transform: rotate(var(--tilt));
   z-index: 1;
