@@ -8,7 +8,7 @@ import Icon from "@components/ui/Icon";
 
 const FEATURES = [
   {
-    title: "Write a note in one tap",
+    title: "Write a note in seconds",
     text: "Open a note and write what is on your mind. It stays until you delete it.",
   },
   {
@@ -31,7 +31,9 @@ export default function HomePage() {
           <div className="wrap">
             <div className="hero-text home_split" data-enter>
               <div className="home_hero_copy">
-                <h1 className="home_title">A note app for thoughts worth keeping.</h1>
+                <h1 className="home_title">
+                  A note app for thoughts <mark className="home_highlight">worth keeping.</mark>
+                </h1>
                 <p className="home_tagline">
                   Omoi is a private notebook for quick thoughts, sorted into categories you name and color yourself.
                 </p>
@@ -55,7 +57,9 @@ export default function HomePage() {
         <section id="how" className="home_how">
           <div className="wrap home_split home_how_inner">
             <div className="home_how_copy">
-              <h2 className="home_h2">One list of notes, nothing else.</h2>
+              <h2 className="home_h2">
+                One list of notes, <span className="home_h2_accent">nothing else.</span>
+              </h2>
               <p className="home_how_text">
                 No folders, feeds or shared spaces.
               </p>
@@ -79,7 +83,9 @@ export default function HomePage() {
         <div className="wrap home_closing_inner">
           <div className="home_split home_close">
             <div className="home_story_copy">
-              <h2 className="home_story_title" data-moment="liquid-type">Omoi means to remember.</h2>
+              <h2 className="home_story_title" data-moment="liquid-type">
+                Omoi means to <mark className="home_highlight">remember.</mark>
+              </h2>
               <p className="home_story_text">
                 Omoi comes from the Japanese word <em>omoidasu</em>: to remember, or to bring something back
                 to mind. It is a private notebook for the thoughts you do not want to lose.
@@ -92,11 +98,14 @@ export default function HomePage() {
             </div>
             <div className="home_story_art_wrap">
               <div className="home_story_art" data-ui role="img" aria-label="思い出す, omoidasu: to remember">
-                <div className="home_story_back" />
-                <div className="home_story_front" />
-                <div className="home_story_word" aria-hidden="true">
-                  <span lang="ja" className="home_story_kanji">思い出す</span>
-                  <span className="home_story_romaji">omoidasu</span>
+                <div className="home_story_card home_story_card_back" />
+                <div className="home_story_card home_story_card_mid" />
+                <div className="home_story_card home_story_card_front">
+                  <span className="home_story_tape" aria-hidden="true" />
+                  <div className="home_story_word" aria-hidden="true">
+                    <span lang="ja" className="home_story_kanji">思い出す</span>
+                    <span className="home_story_romaji">omoidasu</span>
+                  </div>
                 </div>
               </div>
             </div>

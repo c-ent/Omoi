@@ -44,7 +44,7 @@ export default function Nav() {
           </>
         ) : (
           <SignInButton
-            className="nav_pill"
+            className="nav_pill nav_pill_outline"
             callbackUrl="/notes"
             pendingContent={<PendingLabel idle="Sign in" busy="Opening Google…" />}
           />
