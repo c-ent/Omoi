@@ -14,14 +14,15 @@ export default function CategoryCreator({ onDone }) {
   const [error, setError] = useState("");
   const [picked, setColor] = useState(freeColors[0]);
   // Falls back if the picked color was taken meanwhile (e.g. by the other creator).
-  const color = freeColors.includes(picked) ? picked : freeColors[0];
+  const color = saving || freeColors.includes(picked) ? picked : freeColors[0];
 
-  const taken = nameTaken(name);
+  const taken = !saving && nameTaken(name);
   const errorId = useId();
 
   const create = async () => {
     const label = name.trim();
     if (!label || !color || taken || saving) return;
+    setColor(color);
     setSaving(true);
     setError("");
     try {
