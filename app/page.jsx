@@ -2,6 +2,7 @@ import Link from "next/link";
 import Script from "next/script";
 import Nav from "@components/layout/Nav";
 import HeroNotes from "@components/marketing/HeroNotes";
+import EditorMock from "@components/marketing/EditorMock";
 import SignInButton from "@components/auth/SignInButton";
 import Icon from "@components/ui/Icon";
 
@@ -20,30 +21,6 @@ const FEATURES = [
   },
 ];
 
-// Mirrors NOTE_COLOR_KEYS in lib/note-validation.js (not imported: that module pulls in mongoose)
-const SWATCHES = ["yellow", "red", "blue", "green", "purple", "pink", "orange", "teal", "lime", "gray"];
-
-function EditorMock() {
-  return (
-    <div className="home_editor note_red" data-ui aria-hidden="true">
-      <span className="home_editor_label">Urgent</span>
-      <span className="home_editor_title">Dentist</span>
-      <span className="home_editor_body">
-        Call before 5 to move Thursday&apos;s appointment. Ask if they have anything next week.
-      </span>
-      <div className="home_editor_swatches">
-        {SWATCHES.map((c) => (
-          <span key={c} className={`home_swatch note_${c}${c === "red" ? " home_swatch_on" : ""}`} />
-        ))}
-      </div>
-      <span className="home_editor_foot">
-        <Icon name="lock" size={14} />
-        Only you can see this note
-      </span>
-    </div>
-  );
-}
-
 export default function HomePage() {
   return (
     <>
@@ -56,8 +33,7 @@ export default function HomePage() {
               <div className="home_hero_copy">
                 <h1 className="home_title">A note app for thoughts worth keeping.</h1>
                 <p className="home_tagline">
-                  Omoi is a notebook for the ideas that show up at odd hours. Write them down, sort them into
-                  categories you name and color yourself, and pick up where you left off.
+                  Omoi is a private notebook for quick thoughts, sorted into categories you name and color yourself.
                 </p>
                 <div className="home_cta_row">
                   <Link href="/notes" className="home_cta">
@@ -69,7 +45,7 @@ export default function HomePage() {
                 <p className="home_fineprint">Free, with a Google account.</p>
               </div>
 
-              <div className="home_mock_wrap">
+              <div className="home_hero_visual">
                 <HeroNotes />
               </div>
             </div>

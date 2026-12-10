@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Familjen+Grotesk:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Familjen+Grotesk:wght@400;500;600&display=swap");
 /* Subset to the four glyphs used on the landing page so the CJK font stays tiny */
 @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&text=%E6%80%9D%E3%81%84%E5%87%BA%E3%81%99&display=swap");
 @import "tailwindcss";
@@ -1189,7 +1189,7 @@ textarea {
 }
 
 .nav_pill_outline {
-  background: var(--paper);
+  background: #fff;
   color: var(--ink);
 }
 
@@ -1216,6 +1216,7 @@ textarea {
 }
 
 .home_hero {
+  background: #fff;
   overflow-x: clip;
 }
 
@@ -1228,6 +1229,10 @@ textarea {
 }
 
 /* The close and the footer share one block: row 1 the sign-up pitch, row 2 the footer line */
+.home_closing {
+  background: #fff;
+}
+
 .home_closing_inner {
   @apply flex flex-col;
 }
@@ -1237,20 +1242,20 @@ textarea {
 }
 
 .home_hero_copy {
-  @apply flex min-w-0 flex-col gap-7;
+  @apply flex min-w-0 flex-col gap-6;
 }
 
 .home_title {
   @apply m-0;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(42px, 5.6vw, 76px);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-size: clamp(42px, 5.2vw, 72px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 
 .home_tagline {
-  @apply m-0 max-w-[520px] text-[19px] leading-relaxed;
+  @apply m-0 max-w-[480px] text-[18px] leading-[1.6];
   color: var(--body);
 }
 
@@ -1279,173 +1284,119 @@ textarea {
   color: var(--muted);
 }
 
-.home_mock_wrap {
-  @apply flex min-w-0;
+.home_hero .home_split > :last-child {
+  @apply lg:col-span-6 lg:col-start-7;
 }
 
-.home_mock {
-  @apply flex w-full flex-col gap-[18px] bg-white p-[22px];
-  border: 2px solid var(--ink);
-  border-radius: 22px;
-  box-shadow: 10px 10px 0 var(--ink);
+.home_hero_visual {
+  @apply flex min-w-0 items-center justify-center self-center;
 }
 
-.home_mock_head {
-  @apply flex flex-wrap items-end justify-between gap-3;
+.home_sticky_stage {
+  @apply relative mx-auto aspect-[11/10] w-full max-w-[560px] lg:max-w-none;
 }
 
-.home_mock_heading {
-  @apply flex items-baseline gap-2;
+/* Outer slot owns position, resting rotation, 3D perspective, and staggered entrance */
+.home_sticky_slot {
+  @apply absolute aspect-square;
+  perspective: 800px;
+  transform: rotate(var(--rot, 0deg));
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: home-sticky-enter 0.58s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: var(--enter-delay, 0ms);
 }
 
-.home_mock_title {
-  @apply text-xl font-bold;
-  font-family: var(--font-display);
+/* Middle layer owns the periodic idle breeze flap anchored to the top adhesive edge */
+.home_sticky_flap {
+  @apply h-full w-full;
+  transform-origin: 50% 4%;
+  animation: home-sticky-flap var(--flap-dur, 12s) ease-in-out var(--flap-delay, 2s) infinite;
 }
 
-.home_mock_count {
-  @apply text-[13px] font-medium tabular-nums;
-  color: var(--muted);
-}
-
-.home_chips {
-  @apply flex flex-wrap gap-1.5;
-}
-
-/* Same dot + name as the app's category picker; the selected filter goes solid ink */
-.home_chip {
-  @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-semibold transition-colors;
-  color: var(--ink);
-  border: 1.5px solid var(--line);
-}
-
-.home_chip:hover {
-  border-color: var(--ink);
-}
-
-.home_chip:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-.home_chip[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-.home_chip[aria-pressed="true"] .category_dot {
-  border-color: var(--paper);
-}
-
-.home_mock_grid {
-  @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
-}
-
-/* Mirrors .note_card at mock scale */
-.home_mock_note {
-  @apply flex min-h-[180px] flex-col gap-2 p-4;
-  border-radius: 6px 6px 22px 6px;
+/* Flat square sticky notes matching .note_card's exact corner silhouette and shadow */
+.home_sticky_note {
+  @apply h-full w-full;
+  border: 2px solid transparent;
+  border-radius: 6px 6px 26px 6px;
+  transform-origin: 50% 4%;
   box-shadow: 0 2px 0 rgb(22 21 15 / 0.08);
+  transition:
+    transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.home_mock_note_title {
-  @apply text-[17px] font-bold leading-tight;
-  font-family: var(--font-display);
+/* Translucent frosted tape strip pinned on the slot so the note flaps underneath it */
+.home_sticky_tape {
+  position: absolute;
+  top: -7%;
+  left: 50%;
+  z-index: 2;
+  width: 44%;
+  height: 16%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  border-radius: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    rgb(226 221 205 / 0.52) 0%,
+    rgb(248 245 236 / 0.68) 48%,
+    rgb(222 216 199 / 0.5) 100%
+  );
+  border-left: 1px solid rgb(22 21 15 / 0.07);
+  border-right: 1px solid rgb(22 21 15 / 0.07);
 }
 
-.home_mock_note_body {
-  @apply text-[13.5px] leading-normal;
-  color: var(--soft);
+@media (hover: hover) and (pointer: fine) {
+  .home_sticky_slot:hover {
+    transform: rotate(calc(var(--rot, 0deg) * 0.45)) translateY(-5px) scale(1.03);
+  }
+
+  .home_sticky_slot:hover .home_sticky_note {
+    transform: rotateX(22deg) rotateY(var(--hover-y, -3deg));
+    box-shadow:
+      0 18px 26px -10px rgb(22 21 15 / 0.2),
+      0 3px 0 rgb(22 21 15 / 0.08);
+  }
 }
 
-.home_mock_new {
-  @apply min-h-[180px] flex-col items-center justify-center gap-2.5 text-sm font-semibold;
-  color: var(--muted);
-  border: 2px dashed var(--dash);
-  border-radius: 6px 6px 22px 6px;
-}
-
-.home_mock_new_icon {
-  @apply flex h-9 w-9 items-center justify-center rounded-full bg-white;
-  border: 2px solid var(--ink);
-  color: var(--ink);
-}
-
-.home_mock_note,
-.home_mock_new {
-  animation: home-deal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
-}
-
-@keyframes home-deal {
+@keyframes home-sticky-enter {
   from {
     opacity: 0;
-    transform: translateY(8px) rotate(-1deg);
+    transform:
+      translate3d(var(--enter-x, 0px), -26px, 0)
+      rotate(calc(var(--rot, 0deg) + var(--enter-rot, -4deg)))
+      scale(1.07);
+  }
+}
+
+/* Calm at rest most of the cycle, then catches a brief gentle paper breeze */
+@keyframes home-sticky-flap {
+  0%, 74%, 100% {
+    transform: rotateX(0deg) rotateZ(0deg);
+  }
+  81% {
+    transform: rotateX(12deg) rotateZ(var(--flap-tilt, 1.2deg));
+  }
+  87% {
+    transform: rotateX(4deg) rotateZ(calc(var(--flap-tilt, 1.2deg) * -0.4));
+  }
+  93% {
+    transform: rotateX(8deg) rotateZ(calc(var(--flap-tilt, 1.2deg) * 0.45));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home_mock_note,
-  .home_mock_new {
+  .home_sticky_slot,
+  .home_sticky_flap,
+  .home_sticky_note {
     animation: none;
+    transition: none;
   }
-}
 
-/* Room above the mock on small screens so the pin and clip clear the hero copy */
-.home_mock_stage {
-  @apply relative mt-8 w-full lg:mt-0;
-}
-
-.home_mock_stage > .home_mock {
-  @apply relative;
-}
-
-/* Paperclip straddling the mock's top edge at the right corner */
-.home_side_clip {
-  @apply absolute z-10 h-auto w-[56px] lg:w-[72px];
-  top: -12px;
-  right: 18px;
-  color: #6f6b5d;
-  transform: rotate(-6deg);
-}
-
-/* Black pen resting diagonally across the mock's bottom-right corner */
-.home_side_pen {
-  @apply absolute z-10 h-auto w-[150px] lg:w-[220px];
-  bottom: -30px;
-  right: -14px;
-  color: var(--ink);
-  transform: rotate(-24deg);
-  filter: drop-shadow(4px 4px 0 rgba(22, 21, 15, 0.18));
-}
-
-/* Red pin head pressed into the mock's top edge, near the left corner */
-.home_side_pin {
-  @apply absolute z-10 h-auto w-[48px] lg:w-[56px];
-  top: -24px;
-  left: 28px;
-}
-
-.home_side_badge {
-  @apply absolute z-10 flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold;
-  bottom: -18px;
-  left: -10px;
-  background: var(--ink);
-  color: var(--paper);
-  transform: rotate(-4deg);
-}
-
-@media (min-width: 1024px) {
-  .home_side_clip { top: -16px; right: 24px; }
-  .home_side_pen { bottom: -34px; right: -64px; }
-  .home_side_pin { top: -28px; left: 36px; }
-  .home_side_badge { left: -22px; }
-}
-
-.home_mock_note_when {
-  @apply mt-auto flex items-center gap-1.5 text-xs font-medium;
-  color: var(--body);
+  .home_sticky_slot:hover,
+  .home_sticky_slot:hover .home_sticky_note {
+    transform: none;
+  }
 }
 
 .home_how {
@@ -1461,10 +1412,10 @@ textarea {
 .home_story_title {
   @apply m-0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 600;
   font-size: clamp(34px, 4.2vw, 56px);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  line-height: 1.06;
+  letter-spacing: -0.028em;
 }
 
 .home_how_text {
@@ -1493,19 +1444,62 @@ textarea {
   @apply flex min-w-0 self-center;
 }
 
-.home_editor {
-  @apply flex min-h-[360px] w-full flex-col gap-4 p-8 lg:min-h-[420px];
-  color: var(--ink);
-  border-radius: 6px 6px 32px 6px;
+.home_editor_stage {
+  @apply relative w-full;
+  transform: rotate(-1deg);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.home_editor_label {
-  @apply self-start rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em];
-  background: rgb(255 255 255 / 0.55);
+@media (hover: hover) and (pointer: fine) {
+  .home_editor_stage:hover {
+    transform: rotate(0deg);
+  }
+}
+
+/* Translucent frosted tape strip across the top of the sample note on the dark band */
+.home_editor_tape {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  z-index: 2;
+  width: 132px;
+  height: 34px;
+  transform: translateX(-50%) rotate(-1.5deg);
+  border-radius: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    rgb(251 250 245 / 0.32) 0%,
+    rgb(255 255 255 / 0.46) 48%,
+    rgb(251 250 245 / 0.3) 100%
+  );
+  border-left: 1px solid rgb(255 255 255 / 0.16);
+  border-right: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(2px);
+}
+
+.home_editor {
+  @apply flex min-h-[360px] w-full flex-col gap-4 p-8 pt-9 lg:min-h-[420px];
+  color: var(--ink);
+  border-radius: 6px 6px 32px 6px;
+  transition: background-color 220ms ease;
+}
+
+.home_editor_top {
+  @apply flex items-center justify-between gap-3;
+}
+
+.home_editor_tag {
+  @apply inline-flex items-center gap-1.5;
+}
+
+.home_editor_meta {
+  @apply text-xs font-medium;
+  color: var(--body);
 }
 
 .home_editor_title {
-  @apply text-[36px] font-extrabold leading-none;
+  @apply text-[34px] font-bold leading-none;
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
@@ -1515,12 +1509,16 @@ textarea {
   color: var(--soft);
 }
 
+.home_editor_bottom {
+  @apply mt-auto flex flex-col gap-4 pt-4;
+}
+
 .home_editor_swatches {
-  @apply mt-auto flex flex-wrap gap-2.5;
+  @apply flex flex-wrap gap-2.5;
 }
 
 .home_swatch {
-  @apply block h-8 w-8 rounded-full;
+  @apply block h-8 w-8 cursor-pointer rounded-full p-0 transition-transform duration-150 hover:scale-110;
   border: 1.5px solid rgb(22 21 15 / 0.35);
 }
 
@@ -1530,9 +1528,30 @@ textarea {
   outline-offset: 2px;
 }
 
+.home_editor_divider {
+  @apply m-0 border-0;
+  border-top: 1.5px dashed rgb(22 21 15 / 0.22);
+}
+
 .home_editor_foot {
-  @apply flex items-center gap-2 text-sm font-medium;
+  @apply flex flex-wrap items-center justify-between gap-2 text-sm font-medium;
   color: var(--body);
+}
+
+.home_editor_lock {
+  @apply inline-flex items-center gap-2;
+}
+
+.home_editor_words {
+  @apply text-xs tabular-nums;
+  color: var(--soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home_editor_stage {
+    transform: none;
+    transition: none;
+  }
 }
 
 .home_story_art_wrap {
@@ -1548,13 +1567,15 @@ textarea {
   inset: 0 10% 10% 0;
   background: var(--yellow);
   border-radius: 6px 6px 40px 6px;
+  box-shadow: 0 2px 0 rgb(22 21 15 / 0.08);
 }
 
 .home_story_front {
-  @apply absolute bg-white;
+  @apply absolute;
   inset: 10% 0 0 10%;
-  border: 2px solid var(--ink);
+  background: var(--blue);
   border-radius: 6px 6px 40px 6px;
+  box-shadow: 0 2px 0 rgb(22 21 15 / 0.08);
 }
 
 .home_story_word {
