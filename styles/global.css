@@ -1236,8 +1236,13 @@ textarea {
   overflow-x: clip;
 }
 
-.home_hero .home_split {
-  @apply content-start pb-24 pt-[124px] lg:pb-[180px] lg:pt-[180px];
+.home_hero_inner {
+  @apply flex flex-col items-center pb-20 pt-[124px] lg:pb-[120px] lg:pt-[150px];
+}
+
+/* Hero: copy on the left, the app's own note cards on the right */
+.home_hero_top {
+  @apply grid w-full items-center gap-x-10 gap-y-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)];
 }
 
 .home_how_inner {
@@ -1258,7 +1263,7 @@ textarea {
 }
 
 .home_hero_copy {
-  @apply flex min-w-0 flex-col gap-6;
+  @apply flex min-w-0 flex-col items-start gap-6;
 }
 
 .home_title {
@@ -1288,13 +1293,13 @@ textarea {
 }
 
 .home_tagline {
-  @apply m-0 max-w-[480px] text-[18px] leading-[1.6];
+  @apply m-0 max-w-[460px] text-[18px] leading-[1.6];
   color: var(--body);
   text-wrap: pretty;
 }
 
 .home_cta_row {
-  @apply flex flex-wrap items-center gap-x-7 gap-y-1;
+  @apply flex flex-wrap items-center gap-3;
 }
 
 .home_cta {
@@ -1326,18 +1331,130 @@ textarea {
 }
 
 .home_cta_secondary {
-  @apply inline-flex min-h-11 items-center text-[16px] font-semibold;
+  @apply inline-flex min-h-14 items-center rounded-[14px] px-6 text-[17px] font-semibold;
   color: var(--ink);
-  text-decoration: none;
-  background-image: linear-gradient(var(--yellow), var(--yellow));
-  background-repeat: no-repeat;
-  background-position: 0 82%;
-  background-size: 100% 3px;
-  transition: background-size 0.18s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s ease;
+  background: var(--wash);
+  border: 2px solid transparent;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .home_cta_secondary:hover {
-  background-size: 100% 10px;
+  background: #ebe6d6;
+  border-color: var(--line);
+}
+
+/* Stage for the floating notes; percentages keep the arrangement at every width */
+.hero_cards {
+  @apply relative mx-auto aspect-[20/17] w-full max-w-[600px];
+}
+
+.hero_card {
+  @apply absolute min-h-0 gap-2.5;
+  box-shadow: 0 22px 40px -22px rgb(22 21 15 / 0.35), 0 2px 0 rgb(22 21 15 / 0.08);
+  animation: hero-card-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.hero_card .note_body {
+  @apply line-clamp-3;
+}
+
+.hero_card_essays {
+  left: 0;
+  top: 11%;
+  width: 53%;
+  height: 46%;
+  --tilt: -3deg;
+  transform: rotate(var(--tilt));
+  z-index: 1;
+}
+
+.hero_card_dentist {
+  left: 45%;
+  top: 0;
+  width: 54%;
+  height: 46%;
+  --tilt: 3deg;
+  transform: rotate(var(--tilt));
+  z-index: 2;
+  animation-delay: 0.08s;
+}
+
+.hero_card_groceries {
+  left: 17%;
+  top: 57%;
+  width: 54%;
+  height: 40%;
+  --tilt: -1.5deg;
+  transform: rotate(var(--tilt));
+  z-index: 1;
+  animation-delay: 0.16s;
+}
+
+/* The sidebar's category list, lifted into a popover */
+.hero_menu {
+  @apply absolute flex flex-col gap-0.5 bg-white p-3 pb-2.5;
+  left: 66%;
+  top: 64%;
+  width: 33%;
+  z-index: 3;
+  border: 2px solid var(--ink);
+  border-radius: 8px 8px 18px 8px;
+  box-shadow: 4px 4px 0 var(--ink);
+  animation: hero-card-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.24s backwards;
+}
+
+.hero_menu .sidebar_section_label {
+  @apply px-1 pb-1 text-[11px];
+}
+
+.hero_menu_row {
+  @apply flex min-h-8 items-center gap-2.5 px-1 text-[14.5px] font-medium;
+}
+
+@keyframes hero-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(var(--tilt, 0deg));
+  }
+}
+
+@media (max-width: 639.98px) {
+  .hero_card {
+    @apply gap-1.5 p-3.5;
+  }
+
+  .hero_card .note_heading {
+    @apply text-base;
+  }
+
+  .hero_card .note_body {
+    display: none;
+  }
+
+  .hero_card .note_tag {
+    @apply px-2 text-[9.5px];
+  }
+
+  .hero_card .note_when {
+    @apply text-[11px];
+  }
+
+  .hero_menu {
+    @apply p-2;
+    width: 38%;
+    left: 61%;
+  }
+
+  .hero_menu_row {
+    @apply min-h-7 gap-2 text-[12.5px];
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero_card,
+  .hero_menu {
+    animation: none;
+  }
 }
 
 .home_fineprint {
@@ -1345,119 +1462,60 @@ textarea {
   color: var(--muted);
 }
 
-.home_hero .home_split > :last-child {
-  @apply lg:col-span-6 lg:col-start-7;
+/* Live app preview under the hero copy */
+.home_preview_wrap {
+  @apply relative mt-16 w-full max-w-[1120px] lg:mt-24;
 }
 
-.home_hero_visual {
-  @apply flex min-w-0 items-center justify-center self-center;
+.app_preview {
+  @apply w-full overflow-hidden bg-white text-left;
+  border: 2px solid var(--ink);
+  border-radius: 14px 14px 30px 14px;
+  box-shadow: 0 30px 60px -30px rgb(22 21 15 / 0.35), 0 2px 0 rgb(22 21 15 / 0.08);
 }
 
-.home_sticky_stage {
-  @apply relative mx-auto aspect-[11/10] w-full max-w-[560px] lg:max-w-none;
+.app_preview_bar {
+  @apply flex h-9 items-center gap-1.5 px-4;
+  border-bottom: 1.5px solid var(--line);
 }
 
-/* Outer slot owns position, resting rotation, 3D perspective, and staggered entrance */
-.home_sticky_slot {
-  @apply absolute aspect-square;
-  perspective: 800px;
-  transform: rotate(var(--rot, 0deg));
-  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
-  animation: home-sticky-enter 0.58s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: var(--enter-delay, 0ms);
+.app_preview_bar span {
+  @apply h-2.5 w-2.5 rounded-full;
+  border: 1.5px solid var(--ink);
 }
 
-/* Middle layer owns the periodic idle breeze flap anchored to the top adhesive edge */
-.home_sticky_flap {
-  @apply h-full w-full;
-  transform-origin: 50% 4%;
-  animation: home-sticky-flap var(--flap-dur, 12s) ease-in-out var(--flap-delay, 2s) infinite;
+.app_preview_bar span:nth-child(1) { background: var(--coral); }
+.app_preview_bar span:nth-child(2) { background: var(--yellow); }
+.app_preview_bar span:nth-child(3) { background: var(--green); }
+
+.app_preview_img {
+  @apply block h-auto w-full;
 }
 
-/* Flat square sticky notes matching .note_card's exact corner silhouette and shadow */
-.home_sticky_note {
-  @apply h-full w-full;
-  border: 2px solid transparent;
-  border-radius: 6px 6px 26px 6px;
-  transform-origin: 50% 4%;
-  box-shadow: 0 2px 0 rgb(22 21 15 / 0.08);
-  transition:
-    transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1);
+/* Three short points under the preview */
+.home_points {
+  @apply m-0 mt-16 grid w-full max-w-[1120px] list-none gap-10 p-0 text-left sm:grid-cols-3 sm:gap-8 lg:mt-20;
 }
 
-/* Translucent frosted tape strip pinned on the slot so the note flaps underneath it */
-.home_sticky_tape {
-  position: absolute;
-  top: -7%;
-  left: 50%;
-  z-index: 2;
-  width: 44%;
-  height: 16%;
-  transform: translateX(-50%) rotate(-1.5deg);
-  border-radius: 1.5px;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    rgb(226 221 205 / 0.52) 0%,
-    rgb(248 245 236 / 0.68) 48%,
-    rgb(222 216 199 / 0.5) 100%
-  );
-  border-left: 1px solid rgb(22 21 15 / 0.07);
-  border-right: 1px solid rgb(22 21 15 / 0.07);
+.home_point {
+  @apply flex flex-col items-start gap-2;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .home_sticky_slot:hover {
-    transform: rotate(calc(var(--rot, 0deg) * 0.45)) translateY(-5px) scale(1.03);
-  }
-
-  .home_sticky_slot:hover .home_sticky_note {
-    transform: rotateX(22deg) rotateY(var(--hover-y, -3deg));
-    box-shadow:
-      0 18px 26px -10px rgb(22 21 15 / 0.2),
-      0 3px 0 rgb(22 21 15 / 0.08);
-  }
+.home_point_icon {
+  @apply mb-2 flex h-9 w-9 items-center justify-center rounded-[10px];
+  border: 1.5px solid var(--ink);
 }
 
-@keyframes home-sticky-enter {
-  from {
-    opacity: 0;
-    transform:
-      translate3d(var(--enter-x, 0px), -26px, 0)
-      rotate(calc(var(--rot, 0deg) + var(--enter-rot, -4deg)))
-      scale(1.07);
-  }
+.home_point_title {
+  @apply m-0 text-[20px] font-bold leading-tight;
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
 }
 
-/* Calm at rest most of the cycle, then catches a brief gentle paper breeze */
-@keyframes home-sticky-flap {
-  0%, 74%, 100% {
-    transform: rotateX(0deg) rotateZ(0deg);
-  }
-  81% {
-    transform: rotateX(12deg) rotateZ(var(--flap-tilt, 1.2deg));
-  }
-  87% {
-    transform: rotateX(4deg) rotateZ(calc(var(--flap-tilt, 1.2deg) * -0.4));
-  }
-  93% {
-    transform: rotateX(8deg) rotateZ(calc(var(--flap-tilt, 1.2deg) * 0.45));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home_sticky_slot,
-  .home_sticky_flap,
-  .home_sticky_note {
-    animation: none;
-    transition: none;
-  }
-
-  .home_sticky_slot:hover,
-  .home_sticky_slot:hover .home_sticky_note {
-    transform: none;
-  }
+.home_point_text {
+  @apply m-0 max-w-[36ch] text-[15.5px] leading-relaxed;
+  color: var(--body);
+  text-wrap: pretty;
 }
 
 .home_how {
@@ -1494,8 +1552,19 @@ textarea {
   @apply m-0 mt-2 list-none p-0;
 }
 
+.home_feature_num {
+  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold;
+  font-family: var(--font-display);
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.home_feature_copy {
+  @apply flex flex-col gap-1.5;
+}
+
 .home_feature {
-  @apply flex flex-col gap-1.5 py-5 lg:py-7;
+  @apply flex items-start gap-4 py-5 lg:py-6;
   border-top: 1px solid rgb(251 250 245 / 0.16);
 }
 
@@ -1759,8 +1828,23 @@ textarea {
 }
 
 .home_footer_text {
-  @apply text-sm;
+  @apply flex items-baseline gap-3 text-sm;
   color: var(--muted);
+}
+
+.home_footer_text .home_footer_brand {
+  color: var(--ink);
+}
+
+.home_footer_links {
+  @apply flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium;
+  color: var(--soft);
+}
+
+.home_footer_links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* The hero enters once on load */
