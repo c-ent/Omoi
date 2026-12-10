@@ -5,7 +5,7 @@ import { getColorClass } from "@lib/note-validation";
 const NOTES = [
   {
     id: "essays",
-    color: "purple",
+    color: "blue",
     tag: "Reading list",
     title: "Essays to finish",
     body: "The one about writing things down by hand.",
@@ -31,7 +31,7 @@ const NOTES = [
 
 const CATEGORIES = [
   { color: "red", label: "Urgent" },
-  { color: "purple", label: "Reading list" },
+  { color: "blue", label: "Reading list" },
   { color: "pink", label: "Ideas" },
 ];
 
