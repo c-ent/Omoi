@@ -52,8 +52,11 @@ export function CategoriesProvider({ children, initialColorPrefs }) {
     return { ...p, colorLabels: labels };
   };
 
-  const createCategory = (key, name) =>
-    mutate(withLabel(key, name.trim()), "/api/user/colors", "POST", { key, name }, "Could not create category.");
+  // Waits for the server before updating prefs so the creator stays stable (no premature
+  // duplicate warning, swatch shift, or unmount on the last free color) while saving.
+  const createCategory = async (key, name) => {
+    setPrefs(await request("/api/user/colors", { method: "POST", body: { key, name }, fallback: "Could not create category." }));
+  };
   const renameCategory = (key, name) =>
     mutate(withLabel(key, name.trim()), `/api/user/colors/${key}`, "PATCH", { name }, "Could not rename category.");
   // The server also recolors the category's notes to the default, so the notes on screen are refetched.
